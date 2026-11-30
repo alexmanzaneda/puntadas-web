@@ -4,6 +4,9 @@ import { categoryRoutes } from '@/lib/categories';
 
 const baseUrl = 'https://puntadasbcn.com';
 
+// Se renueva con el catálogo (igual que CATALOG_REVALIDATE en src/lib/supabase.ts)
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await getProducts();
 

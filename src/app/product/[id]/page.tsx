@@ -6,7 +6,7 @@ import ImageGallery from '@/components/shop/ImageGallery';
 import ProductCard from '@/components/shop/ProductCard';
 import ShareButton from '@/components/shop/ShareButton';
 import Accordion from '@/components/ui/Accordion';
-import { getProductById, getProductsByCategory } from '@/lib/catalog';
+import { getProductById, getProducts, getProductsByCategory } from '@/lib/catalog';
 import { categoryCovers, getCategoryRoute } from '@/lib/categories';
 import { whatsappLink } from '@/lib/constants';
 
@@ -14,6 +14,12 @@ interface ProductPageProps {
   params: Promise<{
     id: string;
   }>;
+}
+
+// Todas las fichas se generan al compilar; las piezas nuevas, en su primera visita
+export async function generateStaticParams() {
+  const products = await getProducts();
+  return products.map((product) => ({ id: product.id }));
 }
 
 // Metadatos por producto para buscadores y vista previa al compartir. Sin precio: es bajo consulta.

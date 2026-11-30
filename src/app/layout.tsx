@@ -20,6 +20,10 @@ const text = DM_Sans({
   variable: "--font-text",
 });
 
+// Las páginas se generan una vez y se renuevan como mucho cada hora con los datos del catálogo.
+// Tiene que ser un número escrito aquí (Next no acepta una constante importada); igual que CATALOG_REVALIDATE.
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://puntadasbcn.com"),
   title: "Puntadas | Bolsos y Accesorios Artesanales Hechos a Mano",

@@ -16,6 +16,8 @@ No es una tienda online: no hay carrito ni pago. El objetivo es enseñar las pie
 - Datos: hoy en `src/data/products.ts` (estático). **En migración a Supabase** (proyecto `puntadasbcn`, cuenta de la colaboradora, plan gratuito).
   - Claude **no tiene acceso** a ese proyecto (ni MCP ni CLI): los cambios de esquema se escriben como archivos en `supabase/migrations/` y Alex los aplica a mano en el SQL Editor. Ver `supabase/README.md`.
   - El precio vive en `product_private` (solo admins). La web lee de la vista `catalog`.
+  - Todo el acceso a datos pasa por `src/lib/catalog.ts`. `CATALOG_SOURCE=local|supabase` elige el origen (por defecto `local`). Variables en `.env.example`.
+  - Mientras `products.ts` sea la fuente de verdad, la seed se regenera con `node scripts/generate-seed.mjs`.
 
 ## Comandos
 
@@ -40,7 +42,7 @@ src/
 │   ├── shop/               # ProductCard, ImageGallery, FilterButtons, ShareButton
 │   └── ui/                 # Componentes base
 ├── data/products.ts        # Catálogo actual
-├── lib/                    # categories (rutas por categoría), palette, constants, utils
+├── lib/                    # catalog (acceso a datos), supabase, categories, constants
 └── types/index.ts          # Product, ProductCategory, ProductType
 ```
 
