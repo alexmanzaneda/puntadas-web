@@ -61,7 +61,7 @@ Reglas:
 - Márgenes laterales `px-gutter`: 20 px en móvil, 40 px desde 768 px.
 - Separación entre secciones `pt-section` / `mt-section`: 96 px en móvil, 160 px en escritorio.
 - Retícula de 12 columnas en escritorio, asimétrica pero equilibrada (por ejemplo, 5 + 5 con una columna de aire, o 7 + 5 en la ficha).
-- Rejillas de producto: 2 columnas en móvil, 3 en tablet, 4 en escritorio; fotos en proporción 4:5.
+- Rejillas de producto: 2 columnas en móvil, 3 en tablet, 4 en escritorio; fotos en proporción 4:5. Mismo hueco en horizontal y vertical (12 px en móvil, 20 px desde tablet), como un mosaico de fichas; en las páginas de categoría, desde 1280 px, 32 px en horizontal y 40 px en vertical para que las fichas respiren.
 - **En escritorio, toda foto se ve entera sin hacer scroll**: nada de fotos de producto a media página de alto. Una foto sola se limita a la altura de la ventana (`h-[calc(100svh-var(--header)-…)]`); varias, en rejilla. La única foto a sangre es la portada de la home.
 
 ## 5. Componentes
@@ -73,7 +73,7 @@ Reglas:
   - `.btn`: carbón plano, texto hueso en `.label`, 48 px de alto, esquinas rectas; hover a `--ink-soft` en 500 ms.
   - `.btn-outline`: solo un filo de 1 px que se rellena al pasar. Para acciones secundarias.
 - **Enlaces** (`.link-line`): subrayado de 1 px que se dibuja de izquierda a derecha en 600 ms. También marca el filtro activo (`aria-current`).
-- **Tarjeta de pieza** (`shop/ProductCard.tsx`): foto sobre piedra (4:5) con zoom lento, nombre en serif y categoría en `text-small` gris debajo (`showCategory={false}` dentro de una categoría). Sin precio.
+- **Ficha de pieza** (`shop/ProductCard.tsx`, estilos `.product-card` en `globals.css`): foto (4:5) y nombre en serif **dentro del mismo panel de piedra**, con la categoría en `text-small` gris debajo (`showCategory={false}` dentro de una categoría). Sin borde, sombra ni esquinas redondeadas: la unidad la da el escalón de tono. Todas las fichas de una fila miden lo mismo. Responde siempre: con ratón, la ficha pasa a arena, la foto crece un 5 % en 500 ms y el nombre se subraya (el gris pasa a carbón por contraste); al pulsar con el dedo, pasa a arena y se hunde a 0,98; con teclado, contorno de 1 px. Sin precio.
 - **Footer** (`layout/Footer.tsx`): fondo piedra (un escalón de tono sobre el hueso), una frase, tres columnas de enlaces (Catálogo, Ayuda, Síguenos) y la línea legal. Sin repetir `PUNTADAS` ni el número de teléfono.
 - **Cabecera de página** (`ui/PageHeader.tsx`): título y entradilla.
 - **Acordeón** (`ui/Accordion.tsx`): cada fila en un panel de piedra separado por espacio, signo +/− dibujado; preguntas frecuentes y detalles de la ficha.
@@ -85,7 +85,7 @@ Reglas:
 | Vista | Estructura |
 |---|---|
 | Home | Hero con `public/images/Portada.webp` panorámica entera a todo el ancho (sin recortar ni ampliar) y debajo, sobre el hueso, el titular a la izquierda y la frase con los botones a la derecha → Novedades (cuatro piezas iguales en fila) → Qué hay en el taller (4 categorías, sin recuentos sueltos) → Con su nombre (personalización, sobre arena) → Así se hace un encargo (tres fotos que crecen) → El taller → Encarga la tuya (telas a sangre con tarjeta) |
-| Categoría | Título centrado, entradilla, foto panorámica opcional (Correas), filtros como pestañas de texto, recuento, rejilla |
+| Categoría | Foto panorámica opcional (Correas) → barra → rejilla. Sin entradilla (su texto va en los metadatos de la página). La barra: en móvil, título a la izquierda y recuento + selector de tamaño a la derecha, con los filtros debajo (se deslizan de lado); desde tablet, el título solo para lectores de pantalla (la categoría ya se ve subrayada en la cabecera), filtros a la izquierda y recuento + selector a la derecha. Selector de tamaño (Font Awesome): «más piezas» (2 / 3 / 4 columnas) o «más grandes» (1 / 2 / 3). Contenido limitado a 1440 px y centrado |
 | Ficha | Fotos en rejilla de dos columnas o una sola limitada a la altura de la ventana (carrusel con contador en móvil) + columna fija con ruta, nombre, disponibilidad, descripción, "Encargar por WhatsApp", compartir y acordeón de detalles; "Más bolsos" debajo |
 | El taller | Retrato a la izquierda (cabe entero en pantalla) y título, entradilla y texto a la derecha; debajo, "Cómo se hace" en tres fotos |
 | Contacto | Canales separados por espacio (WhatsApp, Instagram, horario) y el proceso en cuatro pasos |
@@ -105,7 +105,7 @@ Lo que el diseño pide a la base de datos (fase 2): `cutout_image` (recorte con 
 
 Solo `transform` y `opacity`; con `prefers-reduced-motion` o sin JavaScript todo se ve desde el inicio.
 
-- **Zoom lento** de las fotos al pasar: `.img-zoom` dentro de un `.group`, `scale(1.03)` en 700 ms `ease-out`.
+- **Zoom lento** de las fotos al pasar: `.img-zoom` dentro de un `.group`, `scale(1.03)` en 700 ms `ease-out` (portadas de categoría, menú). Las fichas de pieza tienen su propia respuesta, más clara (ver §5).
 - **Entradas** con `data-reveal` (sube 20 px y aparece), escalonadas con `style={{ '--delay': '80ms' }}`; las activa `RevealObserver`.
 - **Hero:** la portada aparece despacio (`.settle`), solo con opacidad: escalarla la emborrona.
 - **Cabecera:** fija y translúcida; no cambia de tamaño ni de fondo al hacer scroll.

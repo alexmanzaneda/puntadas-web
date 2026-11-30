@@ -138,6 +138,68 @@
     color: var(--paper);
   }
 
+  /* Ficha de pieza (ProductCard): foto y nombre en un mismo panel de piedra, sin borde ni sombra.
+     Responde al ratón (piedra → arena, zoom y subrayado del nombre) y al dedo (se hunde un poco al pulsar). */
+  .product-card {
+    background: var(--stone);
+    transition:
+      background-color 400ms var(--ease-out),
+      transform 150ms var(--ease-out);
+  }
+  .product-card-img {
+    transition: transform 500ms var(--ease-out);
+  }
+  .product-card-meta {
+    transition: color 400ms var(--ease-out);
+  }
+  /* Solo con ratón: en el móvil el hover se quedaría pegado tras tocar */
+  @media (hover: hover) {
+    .product-card:hover {
+      background: var(--sand);
+    }
+    .product-card:hover .product-card-img {
+      transform: scale(1.05);
+    }
+    .product-card:hover .link-line::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    /* Sobre arena, el gris no llega al contraste mínimo: pasa a carbón */
+    .product-card:hover .product-card-meta {
+      color: var(--ink);
+    }
+  }
+  .product-card:active {
+    background: var(--sand);
+    transform: scale(0.98);
+  }
+  .product-card:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .product-card:focus-visible .link-line::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .product-card,
+    .product-card-img {
+      transition: background-color 400ms var(--ease-out);
+    }
+    .product-card:active,
+    .product-card:hover .product-card-img {
+      transform: none;
+    }
+  }
+
+  /* Fila que se desliza de lado sin enseñar la barra de scroll (filtros en móvil) */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Enlace con subrayado finísimo que se dibuja de izquierda a derecha */
   .link-line {
     position: relative;

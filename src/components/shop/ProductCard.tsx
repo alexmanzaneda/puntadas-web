@@ -13,7 +13,8 @@ interface ProductCardProps {
   showCategory?: boolean;
 }
 
-// Tarjeta de pieza: foto sobre piedra, categoría en mayúsculas pequeñas y nombre en serif. Sin precio.
+// Ficha de pieza: foto y nombre dentro del mismo panel de piedra (estilos en .product-card, globals.css).
+// Todas las fichas de una fila miden lo mismo aunque el nombre ocupe dos líneas. Sin precio.
 export default function ProductCard({
   product,
   imageIndex = 0,
@@ -24,25 +25,25 @@ export default function ProductCard({
   const categoryLabel = categoryCovers.find((c) => c.category === product.category)?.label ?? product.category;
 
   return (
-    <Link href={`/product/${product.id}`} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden bg-stone">
-        <div className="blend absolute inset-0">
+    <Link href={`/product/${product.id}`} className="product-card flex h-full flex-col">
+      <div className="relative aspect-[4/5] overflow-hidden">
+        <div className="product-card-img blend absolute inset-0">
           <Image
             src={product.images[imageIndex] ?? product.images[0]}
             alt={product.name}
             fill
             priority={priority}
             sizes={sizes}
-            className="img-zoom object-cover"
+            className="object-cover"
           />
         </div>
         {!product.inStock && <span className="text-small absolute left-3 top-3 bg-paper px-2 py-1">Agotado</span>}
       </div>
-      <div className="mt-4">
+      <div className="flex-1 px-4 pb-5 pt-3 md:px-5 md:pb-6">
         <h3 className="font-display text-lead">
           <span className="link-line">{product.name}</span>
         </h3>
-        {showCategory && <p className="mt-1 text-small text-muted">{categoryLabel}</p>}
+        {showCategory && <p className="product-card-meta mt-1 text-small text-muted">{categoryLabel}</p>}
       </div>
     </Link>
   );

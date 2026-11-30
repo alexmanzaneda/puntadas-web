@@ -24,7 +24,7 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
         </Link>
       </div>
 
-      <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 px-gutter md:mt-16 md:grid-cols-4 md:gap-x-5">
+      <ul className="mt-10 grid grid-cols-2 gap-3 px-gutter md:mt-16 md:grid-cols-4 md:gap-5">
         {products.slice(0, 4).map((product, i) => (
           <li key={product.id} data-reveal style={{ '--delay': `${i * 80}ms` } as React.CSSProperties}>
             <ProductCard product={product} sizes="(min-width: 768px) 25vw, 50vw" />

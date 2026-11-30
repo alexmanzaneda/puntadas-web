@@ -18,7 +18,7 @@ export default function FilterButtons({ filters, selectedFilter, onFilterChange 
   ];
 
   return (
-    <div role="group" aria-label="Filtrar por tipo" className="-mx-gutter overflow-x-auto px-gutter">
+    <div role="group" aria-label="Filtrar por tipo" className="no-scrollbar -mx-gutter overflow-x-auto overflow-y-hidden px-gutter md:mx-0 md:overflow-visible md:px-0">
       <ul className="flex gap-x-7 whitespace-nowrap md:flex-wrap md:gap-y-3">
         {options.map((option) => {
           const isActive = selectedFilter === option.value;
