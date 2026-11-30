@@ -55,6 +55,9 @@ export default function Navbar() {
 
   useEffect(() => setIsOpen(false), [pathname]);
 
+  // El panel de la propietaria tiene su propia cabecera
+  if (pathname.startsWith('/panel')) return null;
+
   return (
     <>
       <header className={`sticky top-0 z-40 ${BAR}`}>

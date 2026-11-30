@@ -3,7 +3,7 @@
 
 User-agent: *
 Allow: /
-Disallow: /admin
+Disallow: /panel
 Disallow: /.next
 Disallow: /node_modules
 
