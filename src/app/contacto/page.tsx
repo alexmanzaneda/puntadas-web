@@ -4,10 +4,11 @@ import PageHeader from '@/components/ui/PageHeader';
 import {
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
-  WHATSAPP_DISPLAY,
   WHATSAPP_URL,
   whatsappLink,
 } from '@/lib/constants';
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 export const metadata: Metadata = {
   title: 'Contacto | Puntadas',
@@ -34,7 +35,7 @@ const steps = [
 ];
 
 const channels = [
-  { term: 'WhatsApp', value: WHATSAPP_DISPLAY, href: WHATSAPP_URL, note: 'La forma más rápida de encargar' },
+  { term: 'WhatsApp', value: 'Abrir el chat', href: WHATSAPP_URL, note: 'La forma más rápida de encargar' },
   { term: 'Instagram', value: INSTAGRAM_HANDLE, href: INSTAGRAM_URL, note: 'Piezas nuevas y encargos recientes' },
   { term: 'Horario', value: 'Lunes a viernes, 10:00–18:00', note: 'Respondemos en menos de 24 horas' },
 ];
@@ -83,6 +84,7 @@ export default function ContactoPage() {
               className="btn mt-10 w-full sm:w-auto"
               data-reveal
             >
+              <FontAwesomeIcon icon={faWhatsapp} className="text-[1.125rem]" />
               Escribir por WhatsApp
             </a>
           </section>

@@ -9,6 +9,8 @@ import Accordion from '@/components/ui/Accordion';
 import { getProductById, getProducts, getProductsByCategory } from '@/lib/catalog';
 import { categoryCovers, getCategoryRoute } from '@/lib/categories';
 import { whatsappLink } from '@/lib/constants';
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 interface ProductPageProps {
   params: Promise<{
@@ -134,6 +136,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   rel="noopener noreferrer"
                   className="btn w-full"
                 >
+                  <FontAwesomeIcon icon={faWhatsapp} className="text-[1.125rem]" />
                   Encargar por WhatsApp
                 </a>
                 <p className="text-small text-muted">Precio bajo consulta. Te respondemos con el precio y el plazo.</p>

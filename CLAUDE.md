@@ -51,7 +51,8 @@ src/
 Definido en `src/types/index.ts`.
 
 - `category`: `Bolso | Neceser | Correa | Accesorio`. Cada una tiene su ruta en `src/lib/categories.ts`. **Usa siempre `getCategoryRoute()`**, no escribas rutas a mano.
-- `type` (opcional): subcolección que alimenta los filtros de la página de categoría (`Ganchillo`, `Denim`, `Nueva colección`…). `Nueva colección` se muestra destacada en la home.
+- `type` (opcional): subcolección que alimenta los filtros de la página de categoría (`Ganchillo`, `Denim`, `Nueva colección`…).
+- Novedades de la home: las piezas marcadas como destacadas (`is_featured` en Supabase; `NEW_ARRIVAL_IDS` mientras el catálogo sea local). Ver `getFeaturedProducts()` en `src/lib/catalog.ts`.
 - `id`: slug en minúsculas con guiones, con prefijo de categoría (`bolso-happy-azul1`). Es la URL de la ficha (`/product/<id>`): no cambiar ids existentes, rompería enlaces compartidos.
 - `price`: en euros, **dato interno**. Los precios son *bajo consulta*: no mostrarlos nunca en la web (ni tarjetas, ni ficha, ni metadatos/JSON-LD).
 
@@ -67,6 +68,15 @@ Definido en `src/types/index.ts`.
 - Para cualquier trabajo visual, usa la skill de diseño del repo (`design-taste-frontend`) y, cuando exista, la skill `marca-puntadas` con la identidad cerrada (paleta, tipografías, tono).
 - La identidad (paleta hueso/piedra/arena, Cormorant Garamond + DM Sans, componentes, fotos, movimiento) está en **`DESIGN.md`**: léelo antes de tocar cualquier pantalla. Todas las vistas siguen ya ese sistema.
 - Todo debe verse perfecto en **móvil**: la mayoría del tráfico llega desde Instagram/WhatsApp.
+- **Iconos: siempre Font Awesome** (`@fortawesome/react-fontawesome`). Usar iconos es intuitivo, sobre todo en móvil. Nada de SVG dibujados a mano ni de otras librerías de iconos. **Única excepción:** los iconos de la cabecera (menú, cerrar y sobre de «Encargar» en `Navbar.tsx`) están dibujados a mano con línea de 1 px, porque la versión gratuita de Font Awesome no tiene estilo fino y no queremos pagar Pro.
+  - Uso: `<FontAwesomeIcon icon={faEnvelope} />`, importando cada icono suelto de su paquete: `free-regular-svg-icons` (contorno, el estilo por defecto: encaja con la estética fina), `free-solid-svg-icons` (relleno, solo si no existe en contorno) y `free-brands-svg-icons` (WhatsApp, Instagram).
+  - Tamaño y color con clases de Tailwind (`text-[1.25rem]`, `text-ink`); hereda el color del texto.
+  - Un icono que va solo (sin texto al lado) lleva `aria-label` en su enlace o botón.
+  - El CSS de Font Awesome se carga una vez en `src/app/layout.tsx` (`autoAddCss = false`): no lo importes en otros sitios.
+
+## Futuras mejoras
+
+Ideas valoradas y aparcadas (con lo ya decidido sobre cómo hacerlas) en **`MEJORAS.md`**. Léelo antes de proponer algo parecido.
 
 ## Idioma y tono
 
@@ -85,5 +95,5 @@ Definido en `src/types/index.ts`.
 
 ## Contacto de la marca
 
-- WhatsApp: `https://wa.me/34630550136` (+34 630 55 01 36). El número solo se muestra en la página de contacto; en el resto, enlaces que abren WhatsApp. Usa siempre `src/lib/constants.ts`.
+- WhatsApp: `https://wa.me/34630550136` (+34 630 55 01 36). El número **no se muestra nunca** en la web: siempre enlaces o botones que abren WhatsApp. Usa siempre `src/lib/constants.ts`.
 - Instagram: `@puntadasbcn` → `https://www.instagram.com/puntadasbcn/` (cualquier otro handle en el código es un error).

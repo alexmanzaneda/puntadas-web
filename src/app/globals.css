@@ -80,6 +80,27 @@
 }
 
 @layer components {
+  /* Cabecera translúcida: velo de arena con desenfoque, un escalón por encima del hueso.
+     Lo que pasa por debajo (fotos, tarjetas) se intuye borroso. Sin desenfoque disponible,
+     o si el sistema pide menos transparencias, queda piedra sólida. */
+  .bar-glass {
+    background: var(--stone);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .bar-glass {
+      background: rgba(230, 226, 221, 0.62);
+      -webkit-backdrop-filter: blur(22px) saturate(1.6);
+      backdrop-filter: blur(22px) saturate(1.6);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .bar-glass {
+      background: var(--stone);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
   /* Mayúsculas pequeñas: solo menú y botones. Lo demás va en texto normal (text-small / text-body) */
   .label {
     font-family: var(--font-text), sans-serif;

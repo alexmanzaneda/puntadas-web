@@ -7,7 +7,8 @@ import { getCategoryRoute } from '@/lib/categories';
 export default function Hero() {
   return (
     <section aria-labelledby="hero-title">
-      <div className="settle bg-stone">
+      {/* Desde tablet la portada sube bajo la cabecera translúcida; en móvil la foto es baja y quedaría medio tapada */}
+      <div className="settle bg-stone md:-mt-header">
         <Image
           src="/images/Portada.webp"
           alt="Correas de tela colgadas en una barra del taller, con neceseres de vichy, ikat, toile y flores encima y debajo"

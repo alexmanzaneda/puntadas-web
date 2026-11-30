@@ -36,14 +36,13 @@ export const categoryCovers: {
   {
     category: 'Correa',
     label: 'Correas',
-    image: '/images/home/cat-correas.webp',
-    blend: false,
+    image: '/images/correa/correa-fruncida-vichy-azul.webp',
     description: 'Correas para el móvil, lanyards, llaveros y chupeteros, con volantes, flores o vichy.',
   },
   {
     category: 'Accesorio',
     label: 'Accesorios',
-    image: '/images/home/cat-accesorios.webp',
+    image: '/images/accesorio/collar_negro.webp',
     description: 'Collares de tela, fundas para portátil y tablet, monederos, coleteros y hasta collar para tu perro.',
   },
 ];

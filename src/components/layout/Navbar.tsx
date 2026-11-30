@@ -14,13 +14,27 @@ const infoLinks = [
   { href: '/contacto', label: 'Contacto' },
 ];
 
-// Fondo de la cabecera: hueso sólido, sin línea ni desenfoque
-const BAR = 'bg-paper';
+// Fondo de la cabecera: velo translúcido con desenfoque (ver .bar-glass en globals.css)
+const BAR = 'bar-glass';
 
 function MenuIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 22 12" className="h-3 w-[22px]">
       <path d="M0 .5h22M0 6h22M0 11.5h22" stroke="currentColor" strokeWidth="1" />
+    </svg>
+  );
+}
+
+// Sobre de línea fina (1 px), a juego con el menú: rectángulo, solapa en V y las dos diagonales de abajo
+function EnvelopeIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 22 14" className="h-[14px] w-[22px]" fill="none">
+      <path
+        d="M.5.5h21v13H.5zM.5.5 11 7.5 21.5.5M.5 13.5l8.1-7.6M21.5 13.5l-8.1-7.6"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeLinejoin="miter"
+      />
     </svg>
   );
 }
@@ -99,8 +113,22 @@ export default function Navbar() {
             PUNTADAS
           </Link>
 
-          {/* A la derecha, de momento, nada */}
-          <span aria-hidden="true" />
+          {/* A la derecha, el encargo: lleva a contacto, donde se explica el proceso y está el botón de WhatsApp.
+              En móvil el texto no cabe junto a PUNTADAS y se ve solo el sobre */}
+          <Link
+            href="/contacto"
+            aria-current={pathname === '/contacto' ? 'page' : undefined}
+            className="label link-line hidden justify-self-end md:block"
+          >
+            Encargar
+          </Link>
+          <Link
+            href="/contacto"
+            aria-label="Encargar"
+            className="flex h-11 w-11 items-center justify-end justify-self-end md:hidden"
+          >
+            <EnvelopeIcon />
+          </Link>
         </div>
       </header>
 
@@ -122,29 +150,42 @@ export default function Navbar() {
               <CloseIcon />
               <span className="sr-only">Cerrar menú</span>
             </button>
-            <Link href="/" className="font-display text-brand font-normal">
+            <Link href="/" onClick={() => setIsOpen(false)} className="font-display text-brand font-normal">
               PUNTADAS
             </Link>
-            <span aria-hidden="true" />
+            <Link
+              href="/contacto"
+              aria-label="Encargar"
+              onClick={() => setIsOpen(false)}
+              className="flex h-11 w-11 items-center justify-end justify-self-end"
+            >
+              <EnvelopeIcon />
+            </Link>
           </div>
 
           <nav className="px-gutter pb-20 pt-8">
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-8">
+            {/* Categorías: el nombre en serif manda y la foto pequeña acompaña, para que todo el menú quepa sin scroll */}
+            <ul className="grid gap-y-3">
               {categoryCovers.map((cover, i) => (
                 <li key={cover.category} data-menu-item style={{ animationDelay: `${i * 70}ms` }}>
-                  <Link href={getCategoryRoute(cover.category)} className="group block">
-                    <div className="relative aspect-[4/5] overflow-hidden bg-stone">
+                  <Link
+                    href={getCategoryRoute(cover.category)}
+                    aria-current={pathname === getCategoryRoute(cover.category) ? 'page' : undefined}
+                    onClick={() => setIsOpen(false)}
+                    className="group flex items-center justify-between gap-6"
+                  >
+                    <span className="font-display text-head">{cover.label}</span>
+                    <div className="relative aspect-[4/5] w-[60px] shrink-0 overflow-hidden bg-stone md:w-20">
                       <div className={`absolute inset-0 ${cover.blend === false ? '' : 'blend'}`}>
-                        <Image src={cover.image} alt="" fill sizes="50vw" className="img-zoom object-cover" />
+                        <Image src={cover.image} alt="" fill sizes="80px" className="img-zoom object-cover" />
                       </div>
                     </div>
-                    <span className="label mt-4 block">{cover.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
 
-            <ul className="mt-12">
+            <ul className="mt-10">
               {infoLinks.map((link) => (
                 <li key={link.href}>
                   <Link

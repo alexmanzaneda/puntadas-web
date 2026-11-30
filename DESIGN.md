@@ -29,7 +29,7 @@ Estado: **v2, octubre 2026**. Rediseño completo inspirado en la dirección de a
 
 Reglas:
 - **Nunca `#FFFFFF` ni negro puro.** Nada de colores saturados en la interfaz: el color lo ponen las piezas.
-- Sin degradados, sin sombras, sin `rounded-*` (esquinas rectas en todo).
+- Sin degradados, sin sombras, sin `rounded-*` (esquinas rectas en todo). El único desenfoque es el de la cabecera.
 - Las fotos de estudio llevan fondo blanco y se funden con la piedra con `.blend` (`mix-blend-mode: multiply`), aplicada al **contenedor**, no al `<img>`.
 
 ## 3. Tipografía
@@ -66,8 +66,9 @@ Reglas:
 
 ## 5. Componentes
 
-- **Cabecera** (`layout/Navbar.tsx`): altura fija, hueso sólido, sin línea debajo ni desenfoque. Desde 1280 px: las cuatro secciones a la izquierda y `PUNTADAS` centrado; a la derecha, de momento, nada (entre 1280 y 1535 px los enlaces van más juntos para no pegarse al nombre). Por debajo de 1280 px (móvil y tablet), icono de menú a la izquierda (las cuatro secciones no caben junto al nombre centrado).
-- **Menú a pantalla completa** (solo móvil y tablet): cuatro fotos de categoría (`categoryCovers` en `lib/categories.ts`) con etiqueta, una lista en serif separada por espacio y los enlaces a WhatsApp e Instagram. Se cierra con la ×, con Escape o al navegar.
+- **Cabecera** (`layout/Navbar.tsx`): altura fija, **translúcida** (`.bar-glass` en `globals.css`): velo de arena al 62 % con desenfoque, así se separa del hueso y deja intuir borroso lo que pasa por debajo (a la manera de Polène). Sin desenfoque disponible o con «reducir transparencia», piedra sólida. Sin línea debajo. En la home, desde tablet, la portada sube bajo la cabecera. Desde 1280 px: las cuatro secciones a la izquierda y `PUNTADAS` centrado; a la derecha, **Encargar**, que lleva a `/contacto` (allí se explica el proceso y está el botón de WhatsApp). Desde 768 px va en texto; en móvil, como el texto no cabe junto al nombre, es el icono de un sobre de línea fina, también en la barra del menú abierto (entre 1280 y 1535 px los enlaces van más juntos para no pegarse al nombre). Por debajo de 1280 px (móvil y tablet), icono de menú a la izquierda (las cuatro secciones no caben junto al nombre centrado).
+- **Menú a pantalla completa** (solo móvil y tablet): las cuatro categorías en lista (`categoryCovers` en `lib/categories.ts`): nombre en serif a `text-head` a la izquierda y una miniatura de su foto (4:5, 60 px; 80 px en tablet) a la derecha, para que el menú entero quepa en la pantalla de un móvil sin scroll; debajo, una lista en serif separada por espacio y los enlaces a WhatsApp e Instagram. Se cierra con la ×, con Escape o al navegar.
+- **Iconos:** siempre Font Awesome, en contorno (`free-regular-svg-icons`) salvo que no exista; marcas (WhatsApp, Instagram) de `free-brands-svg-icons`. Heredan el color del texto (carbón), nunca el color de la marca. Si un icono va sin texto, su enlace lleva `aria-label`. Excepción: los iconos de la cabecera (menú, cerrar, sobre) se dibujan a mano con línea de 1 px y esquinas rectas, porque los de Font Awesome gratis son más gruesos (≈ 2 px).
 - **Botones** (uno por acción):
   - `.btn`: carbón plano, texto hueso en `.label`, 48 px de alto, esquinas rectas; hover a `--ink-soft` en 500 ms.
   - `.btn-outline`: solo un filo de 1 px que se rellena al pasar. Para acciones secundarias.
@@ -77,7 +78,7 @@ Reglas:
 - **Cabecera de página** (`ui/PageHeader.tsx`): título y entradilla.
 - **Acordeón** (`ui/Accordion.tsx`): cada fila en un panel de piedra separado por espacio, signo +/− dibujado; preguntas frecuentes y detalles de la ficha.
 - **Páginas de texto** (`ui/LegalPage.tsx`): título del apartado a la izquierda, texto a la derecha, separados por espacio.
-- **Contacto:** siempre las constantes de `lib/constants.ts` (`WHATSAPP_URL`, `whatsappLink(mensaje)`, `INSTAGRAM_URL`). **El número de teléfono (+34 630 55 01 36) solo se muestra en la página de contacto**; en el resto de la web, enlaces que abren WhatsApp.
+- **Contacto:** siempre las constantes de `lib/constants.ts` (`WHATSAPP_URL`, `whatsappLink(mensaje)`, `INSTAGRAM_URL`). **El número de teléfono no se muestra nunca en la web**: siempre enlaces o botones que abren WhatsApp.
 
 ## 6. Vistas
 
@@ -107,7 +108,7 @@ Solo `transform` y `opacity`; con `prefers-reduced-motion` o sin JavaScript todo
 - **Zoom lento** de las fotos al pasar: `.img-zoom` dentro de un `.group`, `scale(1.03)` en 700 ms `ease-out`.
 - **Entradas** con `data-reveal` (sube 20 px y aparece), escalonadas con `style={{ '--delay': '80ms' }}`; las activa `RevealObserver`.
 - **Hero:** la portada aparece despacio (`.settle`), solo con opacidad: escalarla la emborrona.
-- **Cabecera:** fija; no cambia de tamaño ni de fondo al hacer scroll.
+- **Cabecera:** fija y translúcida; no cambia de tamaño ni de fondo al hacer scroll.
 - **Foto a sangre** del contacto: deriva muy lenta (`.drift`).
 
 ## 9. Voz

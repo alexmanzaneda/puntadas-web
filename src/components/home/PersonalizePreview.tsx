@@ -3,6 +3,8 @@
 import Image from 'next/image';
 import { useId, useState } from 'react';
 import { whatsappLink } from '@/lib/constants';
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 const DEFAULT_NAME = 'Vera';
 const MAX_LENGTH = 12;
@@ -77,6 +79,7 @@ export default function PersonalizePreview() {
               rel="noopener noreferrer"
               className="btn mt-8 w-full sm:w-auto"
             >
+              <FontAwesomeIcon icon={faWhatsapp} className="text-[1.125rem]" />
               Pedirla con «{shown}»
             </a>
           </div>

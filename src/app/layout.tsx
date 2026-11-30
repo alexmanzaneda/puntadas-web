@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { config as faConfig } from "@fortawesome/fontawesome-svg-core";
+import "@fortawesome/fontawesome-svg-core/styles.css";
 import "./globals.css";
 
 import Navbar from "@/components/layout/Navbar";
 import RevealObserver from "@/components/layout/RevealObserver";
+
+// Iconos de Font Awesome: el CSS se importa arriba, así que no hace falta que lo inyecte en cada render
+faConfig.autoAddCss = false;
 
 // Serif fina para el nombre de la marca y los títulos (se mantiene); sans geométrica y ligera para leer (ver DESIGN.md)
 const display = Cormorant_Garamond({

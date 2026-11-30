@@ -4,6 +4,8 @@ import {
   INSTAGRAM_URL,
   whatsappLink,
 } from '@/lib/constants';
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 const details = [
   { term: 'Instagram', value: INSTAGRAM_HANDLE, href: INSTAGRAM_URL },
@@ -57,6 +59,7 @@ export default function ContactCard() {
           rel="noopener noreferrer"
           className="btn mt-8 w-full"
         >
+          <FontAwesomeIcon icon={faWhatsapp} className="text-[1.125rem]" />
           Escribir por WhatsApp
         </a>
       </div>
