@@ -3,14 +3,13 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Footer from '@/components/layout/Footer';
 import ImageGallery from '@/components/shop/ImageGallery';
+import OrderButton from '@/components/shop/OrderButton';
 import ProductCard from '@/components/shop/ProductCard';
 import ShareButton from '@/components/shop/ShareButton';
 import Accordion from '@/components/ui/Accordion';
 import { getProductById, getProducts, getProductsByCategory } from '@/lib/catalog';
 import { categoryCovers, getCategoryRoute } from '@/lib/categories';
 import { whatsappLink } from '@/lib/constants';
-import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 interface ProductPageProps {
   params: Promise<{
@@ -99,6 +98,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     .slice(0, 4);
   const categoryLabel = categoryCovers.find((c) => c.category === product.category)?.label ?? product.category;
   const orderMessage = `Hola, me interesa la pieza «${product.name}» de Puntadas: https://puntadasbcn.com/product/${product.id}`;
+  const orderHref = whatsappLink(orderMessage);
 
   return (
     <>
@@ -124,28 +124,24 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </Link>
               </nav>
 
-              <h1 className="mt-6 text-head">{product.name}</h1>
+              <div className="mt-6 flex items-start justify-between gap-6">
+                <h1 className="text-head">{product.name}</h1>
+                {/* Caja de una línea del título (text-head, interlineado 1.08): el icono queda centrado
+                    en la primera línea aunque el nombre ocupe dos, sin añadir alto */}
+                <div className="flex h-[1.08em] shrink-0 items-center text-head">
+                  <ShareButton productName={product.name} productId={product.id} />
+                </div>
+              </div>
               <p className="mt-4 text-small text-muted">{product.inStock ? 'Disponible por encargo' : 'Agotado'}</p>
 
               <p className="mt-8 max-w-[46ch] text-body">{product.description}</p>
 
-              <div className="mt-10 flex flex-col gap-5">
-                <a
-                  href={whatsappLink(orderMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn w-full"
-                >
-                  <FontAwesomeIcon icon={faWhatsapp} className="text-[1.125rem]" />
-                  Encargar por WhatsApp
-                </a>
+              <div className="mt-6 flex flex-col gap-5 md:mt-10">
+                <OrderButton href={orderHref} hideFromId="relacionados" />
                 <p className="text-small text-muted">Precio bajo consulta. Te respondemos con el precio y el plazo.</p>
-                <div className="flex items-center gap-8">
-                  <ShareButton productName={product.name} productId={product.id} />
-                  <Link href="/contacto" className="link-line text-small">
-                    Hacer una pregunta
-                  </Link>
-                </div>
+                <Link href="/contacto" className="link-line self-start text-small">
+                  Hacer una pregunta
+                </Link>
               </div>
 
               <div className="mt-12">
@@ -156,7 +152,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
 
         {relatedProducts.length > 0 && (
-          <section className="pt-section" aria-labelledby="relacionados-title">
+          <section id="relacionados" className="pt-section" aria-labelledby="relacionados-title">
             <div className="flex items-end justify-between gap-6 px-gutter">
               <h2 id="relacionados-title" className="text-head">
                 Más {categoryLabel.toLowerCase()}
@@ -168,7 +164,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <ul className="mt-10 grid grid-cols-2 gap-5 px-gutter md:mt-14 md:grid-cols-4">
               {relatedProducts.map((related) => (
                 <li key={related.id}>
-                  <ProductCard product={related} />
+                  <ProductCard product={related} showCategory={false} />
                 </li>
               ))}
             </ul>
