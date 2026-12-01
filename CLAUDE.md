@@ -13,11 +13,13 @@ No es una tienda online: no hay carrito ni pago. El objetivo es enseñar las pie
 
 - Next.js 15 (App Router) · React 19 · TypeScript 5 · Tailwind CSS 3.4
 - Hosting: **Vercel**, despliegue automático al hacer push a `main`.
-- Datos: hoy en `src/data/products.ts` (estático). **En migración a Supabase** (proyecto `puntadasbcn`, cuenta de la colaboradora, plan gratuito).
-  - Claude **no tiene acceso** a ese proyecto (ni MCP ni CLI): los cambios de esquema se escriben como archivos en `supabase/migrations/` y Alex los aplica a mano en el SQL Editor. Ver `supabase/README.md`.
+- Datos: **Supabase** es la fuente de verdad del catálogo (proyecto `puntadasbcn`, cuenta de Sara, plan gratuito). `src/data/products.ts` y `supabase/seed.sql` solo sirvieron para la carga inicial: se borrarán cuando producción lea de Supabase.
+  - **Solo hay una base de datos, la real**: local, previews de Vercel y producción usan el mismo proyecto. Lo que se guarda desde cualquier sitio es real (para probar, piezas ocultas) y una migración afecta al momento a producción: tiene que ser compatible con el código desplegado. Ver `supabase/README.md`.
+  - Las piezas se crean y editan en el panel (`/panel`); muchas a la vez, con la skill `importar-piezas` (`scripts/import-products.mjs`). **Nunca** volver a ejecutar `seed.sql` ni `generate-seed.mjs` (sobrescriben lo editado en el panel) ni insertar piezas con SQL a mano.
+  - Cambios de esquema: siempre como archivo nuevo en `supabase/migrations/`, que se revisa y se aplica a mano en el SQL Editor (ver `supabase/README.md`), **aunque tu Claude tenga acceso a Supabase** (MCP o CLI).
+  - Nunca la clave `service_role` / secret en el código ni en scripts: el panel y los scripts entran con un usuario administrador y mandan las políticas RLS.
   - El precio vive en `product_private` (solo admins). La web lee de la vista `catalog`.
   - Todo el acceso a datos pasa por `src/lib/catalog.ts`. `CATALOG_SOURCE=local|supabase` elige el origen (por defecto `local`). Variables en `.env.example`.
-  - Mientras `products.ts` sea la fuente de verdad, la seed se regenera con `node scripts/generate-seed.mjs`.
 
 ## Comandos
 
@@ -41,7 +43,7 @@ src/
 │   ├── layout/             # Navbar, Footer
 │   ├── shop/               # ProductCard, ImageGallery, FilterButtons, ShareButton
 │   └── ui/                 # Componentes base
-├── data/products.ts        # Catálogo actual
+├── data/products.ts        # Catálogo inicial (solo con CATALOG_SOURCE=local)
 ├── lib/                    # catalog (acceso a datos), supabase, categories, constants
 └── types/index.ts          # Product, ProductCategory, ProductType
 ```

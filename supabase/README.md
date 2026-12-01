@@ -2,7 +2,19 @@
 
 Proyecto `puntadasbcn` (organización de Sara, plan gratuito). No hay integración con GitHub ni CLI enlazada: **los scripts se aplican a mano en el SQL Editor** del panel de Supabase.
 
-## Orden de ejecución (primera vez)
+## Solo hay una base de datos: la real
+
+No existe una base de datos de pruebas. `npm run dev` en local, los previews de Vercel y puntadasbcn.com usan **este mismo proyecto**:
+
+- Una pieza guardada desde el panel en `localhost` o en un preview es una pieza real. Para probar, déjala **oculta** («No, ocultarla») y reutilízala en la siguiente prueba (el panel no borra piezas); nunca borres datos ni ejecutes la seed «para probar».
+- Una migración aplicada en el SQL Editor afecta al momento a la web en producción, aunque su código siga en una rama. Tiene que ser **compatible con el código desplegado**: añadir columnas o funciones sí; quitar o renombrar lo que el código usa, solo cuando ese código ya esté desplegado.
+- Cambiar código en una rama no cambia puntadasbcn.com: solo se despliega `main`.
+
+Las piezas se crean y editan en el panel (`/panel`); muchas a la vez, con la skill `importar-piezas` (`.claude/skills/importar-piezas/SKILL.md`).
+
+## Historial de scripts aplicados
+
+Todos aplicados a mano en noviembre de 2026, en este orden. **No volver a ejecutarlos.**
 
 | # | Archivo | Qué hace |
 |---|---|---|
@@ -11,11 +23,13 @@ Proyecto `puntadasbcn` (organización de Sara, plan gratuito). No hay integraci�
 | 3 | `migrations/20261127000003_featured_products.sql` | Columna `is_featured` (Novedades de la home) y vista `catalog` actualizada |
 | 4 | `migrations/20261127000004_fix_public_read_policies.sql` | Arreglo: la web (anon) no podía leer el catálogo |
 | 5 | `migrations/20261127000005_admin_save_product.sql` | Función `admin_save_product()`: el panel guarda cada pieza en una sola operación |
-| 6 | `seed.sql` | Carga los productos actuales de `src/data/products.ts` (se puede repetir sin duplicar) |
+| 6 | `seed.sql` | Carga inicial desde `src/data/products.ts`. **Ya ejecutada: no repetir**, sobrescribe lo editado en el panel |
 
-Abre cada archivo, copia todo, pégalo en **SQL Editor → New query → Run**. Si uno falla, no sigas con el siguiente.
+Para aplicar una migración nueva: abre el archivo, copia todo, pégalo en **SQL Editor → New query → Run**. Si falla, no sigas con la siguiente.
 
 ## Comprobación rápida
+
+Los recuentos son los de la carga inicial; cambian en cuanto se añaden piezas.
 
 ```sql
 select category, count(*) from public.catalog group by category;   -- 29 Bolso · 15 Neceser · 19 Correa · 12 Accesorio
@@ -57,4 +71,4 @@ Ajustes recomendados en *Authentication*:
 
 Nuevo archivo en `migrations/` con fecha delante (`AAAAMMDDHHMMSS_descripcion.sql`). Nunca editar un archivo ya aplicado: crea otro que haga el cambio. Así el día que enlacemos la CLI (`supabase link` + `supabase db push`) el historial ya está listo.
 
-`seed.sql` se genera desde `src/data/products.ts` con `node scripts/generate-seed.mjs` (no editarlo a mano). Cuando la web lea de Supabase, la fuente de verdad pasa a ser la base de datos y `products.ts` se elimina.
+`seed.sql` y `scripts/generate-seed.mjs` son solo historia de la carga inicial: la fuente de verdad es la base de datos. Se borrarán, junto con `src/data/products.ts`, cuando producción lea de Supabase.
