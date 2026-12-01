@@ -17,10 +17,21 @@ const infoLinks = [
 // Fondo de la cabecera: velo translúcido con desenfoque (ver .bar-glass en globals.css)
 const BAR = 'bar-glass';
 
+// Tres líneas de 1 px que se cruzan en una × al abrir el menú (animación en .menu-icon, globals.css).
+// Cada línea de fuera va en un <g> que la lleva al centro y la línea gira dentro: así se mueven en dos tiempos.
+// Líneas en medios píxeles (.5, 6.5, 12.5) para que queden nítidas; la × final mide unos 15,5 px
 function MenuIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 22 12" className="h-3 w-[22px]">
-      <path d="M0 .5h22M0 6h22M0 11.5h22" stroke="currentColor" strokeWidth="1" />
+    <svg aria-hidden="true" viewBox="0 0 22 13" className="menu-icon h-[13px] w-[22px] overflow-visible">
+      <g stroke="currentColor" strokeWidth="1">
+        <g className="bar-move bar-top">
+          <path className="bar-turn" d="M0 .5h22" />
+        </g>
+        <path className="bar-mid" d="M0 6.5h22" />
+        <g className="bar-move bar-bottom">
+          <path className="bar-turn" d="M0 12.5h22" />
+        </g>
+      </g>
     </svg>
   );
 }
@@ -39,29 +50,36 @@ function EnvelopeIcon() {
   );
 }
 
-function CloseIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4">
-      <path d="M1 1l14 14M15 1L1 15" stroke="currentColor" strokeWidth="1" />
-    </svg>
-  );
-}
-
 // Cabecera de tamaño fijo: desde 1280 px, las cuatro secciones a la izquierda y PUNTADAS en el centro;
 // por debajo (móvil y tablet), el menú a pantalla completa con las fotos de cada categoría.
+// El menú se abre bajo la cabecera, que se queda encima: el mismo botón abre y cierra, y su icono se transforma.
 export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const close = () => setIsOpen(false);
 
-  // Menú abierto: sin scroll de fondo, foco en cerrar y Escape para salir
+  // Menú abierto: sin scroll de fondo, el resto de la página inactivo (solo cabecera y menú) y Escape para salir
   useEffect(() => {
     if (!isOpen) return;
+    const header = headerRef.current;
+    const menu = menuRef.current;
+    const rest = Array.from(document.body.children).filter(
+      (el) => !el.hasAttribute('inert') && !(header && el.contains(header)) && !(menu && el.contains(menu)),
+    );
+    rest.forEach((el) => el.setAttribute('inert', ''));
     document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setIsOpen(false);
+      toggleRef.current?.focus();
+    };
     window.addEventListener('keydown', onKey);
     return () => {
+      rest.forEach((el) => el.removeAttribute('inert'));
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
     };
@@ -74,7 +92,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className={`sticky top-0 z-40 ${BAR}`}>
+      <header ref={headerRef} className={`sticky top-0 z-50 ${BAR}`}>
         <div className="grid h-header grid-cols-[1fr_auto_1fr] items-center px-gutter">
           {/* Escritorio: secciones */}
           {/* Entre 1280 y 1535 px los enlaces van más juntos para no pegarse a PUNTADAS */}
@@ -97,19 +115,20 @@ export default function Navbar() {
             </ul>
           </nav>
 
-          {/* Móvil: menú */}
+          {/* Móvil y tablet: abre y cierra el menú */}
           <button
+            ref={toggleRef}
             type="button"
-            onClick={() => setIsOpen(true)}
+            onClick={() => setIsOpen((open) => !open)}
             aria-expanded={isOpen}
             aria-controls="site-menu"
             className="flex h-11 w-11 items-center justify-self-start xl:hidden"
           >
             <MenuIcon />
-            <span className="sr-only">Abrir menú</span>
+            <span className="sr-only">Menú</span>
           </button>
 
-          <Link href="/" aria-label="Puntadas, inicio" className="font-display text-brand font-normal">
+          <Link href="/" aria-label="Puntadas, inicio" onClick={close} className="font-display text-brand font-normal">
             PUNTADAS
           </Link>
 
@@ -125,6 +144,7 @@ export default function Navbar() {
           <Link
             href="/contacto"
             aria-label="Encargar"
+            onClick={close}
             className="flex h-11 w-11 items-center justify-end justify-self-end md:hidden"
           >
             <EnvelopeIcon />
@@ -132,90 +152,67 @@ export default function Navbar() {
         </div>
       </header>
 
-      {isOpen && (
-        <div
-          id="site-menu"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menú"
-          className="fixed inset-0 z-50 overflow-y-auto bg-paper xl:hidden"
-        >
-          <div className={`sticky top-0 z-10 grid h-header grid-cols-[1fr_auto_1fr] items-center px-gutter ${BAR}`}>
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="flex h-11 w-11 items-center justify-self-start"
-            >
-              <CloseIcon />
-              <span className="sr-only">Cerrar menú</span>
-            </button>
-            <Link href="/" onClick={() => setIsOpen(false)} className="font-display text-brand font-normal">
-              PUNTADAS
-            </Link>
-            <Link
-              href="/contacto"
-              aria-label="Encargar"
-              onClick={() => setIsOpen(false)}
-              className="flex h-11 w-11 items-center justify-end justify-self-end"
-            >
-              <EnvelopeIcon />
-            </Link>
-          </div>
-
-          <nav className="px-gutter pb-20 pt-8">
-            {/* Categorías: el nombre en serif manda y la foto pequeña acompaña, para que todo el menú quepa sin scroll */}
-            <ul className="grid gap-y-3">
-              {categoryCovers.map((cover, i) => (
-                <li key={cover.category} data-menu-item style={{ animationDelay: `${i * 70}ms` }}>
-                  <Link
-                    href={getCategoryRoute(cover.category)}
-                    aria-current={pathname === getCategoryRoute(cover.category) ? 'page' : undefined}
-                    onClick={() => setIsOpen(false)}
-                    className="group flex items-center justify-between gap-6"
-                  >
-                    <span className="font-display text-head">{cover.label}</span>
-                    <div className="relative aspect-[4/5] w-[60px] shrink-0 overflow-hidden bg-stone md:w-20">
-                      <div className={`absolute inset-0 ${cover.blend === false ? '' : 'blend'}`}>
-                        <Image src={cover.image} alt="" fill sizes="80px" className="img-zoom object-cover" />
-                      </div>
+      {/* Siempre montado para que también se desvanezca al cerrar (.site-menu en globals.css);
+          cerrado queda oculto e inactivo */}
+      <div
+        ref={menuRef}
+        id="site-menu"
+        data-open={isOpen || undefined}
+        inert={!isOpen}
+        className="site-menu fixed inset-0 z-[45] overflow-y-auto bg-paper pt-header xl:hidden"
+      >
+        <nav aria-label="Menú" className="px-gutter pb-20 pt-8">
+          {/* Categorías: el nombre en serif manda y la foto pequeña acompaña, para que todo el menú quepa sin scroll */}
+          <ul className="grid gap-y-3">
+            {categoryCovers.map((cover, i) => (
+              <li key={cover.category} data-menu-item style={{ animationDelay: `${i * 70}ms` }}>
+                <Link
+                  href={getCategoryRoute(cover.category)}
+                  aria-current={pathname === getCategoryRoute(cover.category) ? 'page' : undefined}
+                  onClick={close}
+                  className="group flex items-center justify-between gap-6"
+                >
+                  <span className="font-display text-head">{cover.label}</span>
+                  <div className="relative aspect-[4/5] w-[60px] shrink-0 overflow-hidden bg-stone md:w-20">
+                    <div className={`absolute inset-0 ${cover.blend === false ? '' : 'blend'}`}>
+                      <Image src={cover.image} alt="" fill sizes="80px" className="img-zoom object-cover" />
                     </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-            <ul className="mt-10">
-              {infoLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setIsOpen(false)}
-                    className="group flex min-h-14 items-center justify-between font-display text-lead"
+          <ul className="mt-10">
+            {infoLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  onClick={close}
+                  className="group flex min-h-14 items-center justify-between font-display text-lead"
+                >
+                  {link.label}
+                  <span
+                    aria-hidden="true"
+                    className="font-sans text-small transition-transform duration-500 group-hover:translate-x-1"
                   >
-                    {link.label}
-                    <span
-                      aria-hidden="true"
-                      className="font-sans text-small transition-transform duration-500 group-hover:translate-x-1"
-                    >
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-            <div className="mt-10 flex gap-8">
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="label link-line">
-                WhatsApp
-              </a>
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="label link-line">
-                Instagram
-              </a>
-            </div>
-          </nav>
-        </div>
-      )}
+          <div className="mt-10 flex gap-8">
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="label link-line">
+              WhatsApp
+            </a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="label link-line">
+              Instagram
+            </a>
+          </div>
+        </nav>
+      </div>
     </>
   );
 }

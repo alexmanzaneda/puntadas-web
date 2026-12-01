@@ -373,10 +373,76 @@
 }
 
 /* =============================================================================
+   Menú de móvil y tablet (Navbar). Fuera de @layer para que Tailwind no descarte
+   los selectores compuestos. Aquí solo los estados; las transiciones, abajo.
+   ============================================================================= */
+/* Panel a pantalla completa: siempre montado; cerrado, invisible (y sin foco, por `inert`) */
+.site-menu {
+  opacity: 0;
+  visibility: hidden;
+}
+.site-menu[data-open] {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Icono: las tres líneas se cruzan en una × cuando el botón está abierto */
+.menu-icon .bar-turn,
+.menu-icon .bar-mid {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[aria-expanded='true'] > .menu-icon .bar-top {
+  transform: translateY(6px);
+}
+[aria-expanded='true'] > .menu-icon .bar-bottom {
+  transform: translateY(-6px);
+}
+[aria-expanded='true'] > .menu-icon .bar-top .bar-turn {
+  transform: rotate(45deg);
+}
+[aria-expanded='true'] > .menu-icon .bar-bottom .bar-turn {
+  transform: rotate(-45deg);
+}
+[aria-expanded='true'] > .menu-icon .bar-mid {
+  transform: scaleX(0);
+}
+
+/* =============================================================================
    Movimiento: solo transform y opacity. Sin JavaScript o con movimiento
    reducido, todo se ve desde el principio.
    ============================================================================= */
 @media (prefers-reduced-motion: no-preference) {
+  /* Menú: el panel se desvanece al abrir y al cerrar (visibility cambia al final del cierre) */
+  .site-menu {
+    transition:
+      opacity 350ms var(--ease-out),
+      visibility 0s linear 350ms;
+  }
+  .site-menu[data-open] {
+    transition:
+      opacity 450ms var(--ease-out),
+      visibility 0s;
+  }
+
+  /* Icono de menú en dos tiempos. Al cerrar: primero se deshace el giro y después
+     las líneas vuelven a su sitio y la del medio reaparece desde el centro */
+  .menu-icon .bar-turn {
+    transition: transform 300ms var(--ease-out);
+  }
+  .menu-icon .bar-move,
+  .menu-icon .bar-mid {
+    transition: transform 240ms var(--ease-out) 160ms;
+  }
+  /* Al abrir: primero se juntan en el centro (la del medio se recoge) y después giran */
+  [aria-expanded='true'] > .menu-icon .bar-move,
+  [aria-expanded='true'] > .menu-icon .bar-mid {
+    transition-delay: 0ms;
+  }
+  [aria-expanded='true'] > .menu-icon .bar-turn {
+    transition: transform 380ms var(--ease-out) 150ms;
+  }
+
   .js [data-reveal] {
     opacity: 0;
     transform: translateY(20px);
@@ -396,8 +462,8 @@
     animation: settle 1.6s var(--ease-out) 100ms forwards;
   }
 
-  /* Menú: las fotos de categoría entran escalonadas */
-  [data-menu-item] {
+  /* Menú: las fotos de categoría entran escalonadas cada vez que se abre */
+  .site-menu[data-open] [data-menu-item] {
     animation: menu-in 700ms var(--ease-out) both;
   }
 
