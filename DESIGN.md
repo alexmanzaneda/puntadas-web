@@ -25,7 +25,7 @@ Estado: **v2, octubre 2026**. Rediseño completo inspirado en la dirección de a
 | `--ink` · `text-ink` / `bg-ink` | `#1C1B1A` | Carbón: todo el texto corrido y el botón principal |
 | `--ink-soft` | `#33312E` | Hover del botón principal |
 | `--muted` · `text-muted` | `#6B6660` | Solo lo secundario: etiquetas, notas, categoría en tarjetas (≥ 4.5:1 sobre hueso y piedra; **sobre arena usa carbón**) |
-| `--line` · `border-line` | `rgba(28,27,26,.14)` | Reservado (sin líneas divisorias; ver §3) |
+| `--line` · `border-line` | `rgba(28,27,26,.14)` | Líneas divisorias finas y claras (ver §3) |
 
 Reglas:
 - **Nunca `#FFFFFF` ni negro puro.** Nada de colores saturados en la interfaz: el color lo ponen las piezas.
@@ -53,7 +53,7 @@ Escala (tokens en `globals.css`, clases de Tailwind). **Ningún texto de la web 
 Reglas:
 - Titulares en dos líneas como máximo.
 - **No poner etiquetas en mayúsculas encima de cada título** (el típico "kicker"): es un tic de plantilla. Las mayúsculas pequeñas espaciadas son solo para el menú y los botones; repartidas por toda la página son el tic más reconocible de las webs hechas con IA.
-- **Sin líneas divisorias.** Se separa con espacio o con un escalón de tono (hueso → piedra). Las únicas líneas que quedan son el filo de `.btn-outline`, el subrayado de `.link-line` y el del campo de texto del nombre bordado.
+- **Líneas divisorias: finas, claras y con intención.** Lo primero es separar con espacio o con un escalón de tono (hueso → piedra). Cuando eso no basta, una línea de 1 px en `border-line` es una buena herramienta para separar secciones o bloques, como el cierre legal del footer. Siempre de 1 px, siempre `--line` (nunca carbón ni gris sólido), sin doblarlas y sin poner una entre cada elemento: si toda la página está rayada, deja de separar. Además de esas, siguen el filo de `.btn-outline`, el subrayado de `.link-line` y el del campo de texto del nombre bordado.
 - Nada de numeración decorativa (01, 02, 03).
 
 ## 4. Espacio y retícula
@@ -74,7 +74,7 @@ Reglas:
   - `.btn-outline`: solo un filo de 1 px que se rellena al pasar. Para acciones secundarias.
 - **Enlaces** (`.link-line`): subrayado de 1 px que se dibuja de izquierda a derecha en 600 ms. También marca el filtro activo (`aria-current`).
 - **Ficha de pieza** (`shop/ProductCard.tsx`, estilos `.product-card` en `globals.css`): foto (4:5) y nombre en serif **dentro del mismo panel de piedra**, con la categoría en `text-small` gris debajo (`showCategory={false}` dentro de una categoría). Sin borde, sombra ni esquinas redondeadas: la unidad la da el escalón de tono. Todas las fichas de una fila miden lo mismo. Responde siempre: con ratón, la ficha pasa a arena, la foto crece un 5 % en 500 ms y el nombre se subraya (el gris pasa a carbón por contraste); al pulsar con el dedo, pasa a arena y se hunde a 0,98; con teclado, contorno de 1 px. Sin precio.
-- **Footer** (`layout/Footer.tsx`): fondo piedra (un escalón de tono sobre el hueso), una frase, tres columnas de enlaces (Catálogo, Ayuda, Síguenos) y la línea legal. Sin repetir `PUNTADAS` ni el número de teléfono.
+- **Footer** (`layout/Footer.tsx`): fondo piedra (un escalón de tono sobre el hueso) y compacto (en móvil no debe ocupar la pantalla entera). La frase con los logos de Instagram y WhatsApp debajo (Font Awesome, zona táctil de 44 px, `aria-label`), dos columnas de enlaces (Catálogo y Ayuda; en móvil solo Ayuda, sin título y en 2 × 2, porque el catálogo ya está en el menú de la cabecera) y, bajo una línea fina, la línea legal centrada (© y Privacidad · Cookies: dos líneas en móvil, una desde tablet). Sin repetir `PUNTADAS` ni el número de teléfono.
 - **Cabecera de página** (`ui/PageHeader.tsx`): título y entradilla.
 - **Acordeón** (`ui/Accordion.tsx`): cada fila en un panel de piedra separado por espacio, signo +/− dibujado; preguntas frecuentes y detalles de la ficha.
 - **Páginas de texto** (`ui/LegalPage.tsx`): título del apartado a la izquierda, texto a la derecha, separados por espacio.
@@ -121,6 +121,6 @@ Castellano, tuteo, frases cortas. Se habla de telas, costuras, plazos y cómo se
 node .claude/skills/design-taste-frontend/scripts/inspect.mjs http://localhost:3000/<ruta> --allow palette-cream
 ```
 
-La regla `palette-cream` se permite a propósito (el fondo hueso es parte de esta identidad). `hairline` y `micro-label` ya no: si saltan, es un fallo que hay que arreglar. En páginas de texto (FAQ, legales, contacto) el inspector pedirá fotos y un elemento dominante: no aplica. El aviso de "focal point" en el hero viene de que el nombre de la marca sea lo más grande, que es una decisión de marca.
+La regla `palette-cream` se permite a propósito (el fondo hueso es parte de esta identidad). `micro-label` no: si salta, es un fallo que hay que arreglar. `hairline` saltará con las líneas finas que permite §3 (por ejemplo la del footer): revisa que cada una cumpla esas reglas; si sale alguna que no, sobra. En páginas de texto (FAQ, legales, contacto) el inspector pedirá fotos y un elemento dominante: no aplica. El aviso de "focal point" en el hero viene de que el nombre de la marca sea lo más grande, que es una decisión de marca.
 
 Si cambias `tailwind.config.ts`, **reinicia `npm run dev`**: la configuración no se recarga sola.
