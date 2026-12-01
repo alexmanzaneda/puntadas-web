@@ -1,9 +1,9 @@
 import Image from 'next/image';
+import { ORDER_STEPS } from '@/lib/order';
 
-const steps = [
+// Los textos vienen de lib/order.ts (los comparte la página de contacto); aquí solo va la foto de cada paso
+const visuals = [
   {
-    name: 'Eliges',
-    text: 'Una pieza de la web, una tela o una idea tuya. Nos lo cuentas por WhatsApp o Instagram.',
     image: '/images/home/paso-eliges.webp',
     alt: 'Seis monederos en telas distintas: flores, vichy y estampados',
     tile: 'bg-stone',
@@ -12,8 +12,6 @@ const steps = [
     position: 'object-contain',
   },
   {
-    name: 'Se cose',
-    text: 'Se corta, se cose, se forra y se remata a mano. Antes de empezar te decimos el precio y el plazo: una semana como mínimo.',
     image: '/images/home/paso-se-cose.webp',
     alt: 'Costura del volante marrón de la Tote Otoño, de cerca',
     tile: 'bg-sand',
@@ -22,8 +20,6 @@ const steps = [
     position: 'object-cover',
   },
   {
-    name: 'Es tuya',
-    text: 'Te la enviamos a la península en 2 a 5 días laborables. Pagas por Bizum, transferencia o PayPal.',
     image: '/images/home/paso-es-tuya.webp',
     alt: 'Tote Vichy con su correa para el móvil a juego',
     tile: 'bg-stone',
@@ -32,6 +28,8 @@ const steps = [
     position: 'object-contain',
   },
 ];
+
+const steps = ORDER_STEPS.map((step, i) => ({ ...step, ...visuals[i] }));
 
 // Cómo se hace un encargo: tres fotos que crecen de izquierda a derecha, el orden lo marca el tamaño
 export default function OrderSteps() {
