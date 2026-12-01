@@ -7,6 +7,7 @@ import "./globals.css";
 
 import Navbar from "@/components/layout/Navbar";
 import RevealObserver from "@/components/layout/RevealObserver";
+import TouchPress from "@/components/layout/TouchPress";
 
 // Iconos de Font Awesome: el CSS se importa arriba, así que no hace falta que lo inyecte en cada render
 faConfig.autoAddCss = false;
@@ -107,6 +108,7 @@ export default function RootLayout({
         {/* Contenido de la página */}
         {children}
         <RevealObserver />
+        <TouchPress />
 
         {/* Analítica de visitas (sin cookies) */}
         <Analytics />

@@ -8,7 +8,9 @@ interface ImageGalleryProps {
   alt: string;
 }
 
-// Galería de la ficha: en móvil, carrusel con deslizamiento y contador; en escritorio, las fotos una debajo de otra
+// Galería de la ficha: en móvil, carrusel con deslizamiento y contador; en escritorio, las fotos una debajo de otra.
+// Las dos versiones están en el HTML y solo se ve una: en el tamaño en que está oculta, su `sizes` dice 1px
+// para que el navegador no descargue (ni precargue) la foto grande que no se va a ver.
 export default function ImageGallery({ images, alt }: ImageGalleryProps) {
   const [current, setCurrent] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -38,7 +40,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
                   alt={`${alt}, foto ${index + 1} de ${images.length}`}
                   fill
                   priority={index === 0}
-                  sizes="100vw"
+                  sizes="(min-width: 768px) 1px, 100vw"
                   className="object-cover"
                 />
               </div>
@@ -63,7 +65,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
                 alt={alt}
                 fill
                 priority
-                sizes="(min-width: 768px) 45vw, 100vw"
+                sizes="(min-width: 768px) 45vw, 1px"
                 className="img-zoom object-cover"
               />
             </div>
@@ -79,7 +81,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
                   alt={`${alt}, foto ${index + 1} de ${images.length}`}
                   fill
                   priority={index < 2}
-                  sizes="(min-width: 768px) 28vw, 100vw"
+                  sizes="(min-width: 768px) 28vw, 1px"
                   className="img-zoom object-cover"
                 />
               </div>

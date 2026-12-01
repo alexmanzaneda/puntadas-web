@@ -13,12 +13,6 @@ export default function CorreasPage() {
     <CategoryPage
       category="Correa"
       title="Correas"
-      banner={{
-        src: '/images/correa/colgador-correas.webp',
-        alt: 'Decenas de correas y lanyards de Puntadas colgadas en fila, en vichy, flores y volantes',
-        width: 1600,
-        height: 519,
-      }}
     />
   );
 }

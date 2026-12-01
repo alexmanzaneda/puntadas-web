@@ -165,7 +165,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 Ver todo
               </Link>
             </div>
-            <ul className="mt-10 grid grid-cols-2 gap-3 px-gutter md:mt-14 md:grid-cols-4 md:gap-5">
+            <ul className="mt-10 grid grid-cols-2 gap-5 px-gutter md:mt-14 md:grid-cols-4">
               {relatedProducts.map((related) => (
                 <li key={related.id}>
                   <ProductCard product={related} />

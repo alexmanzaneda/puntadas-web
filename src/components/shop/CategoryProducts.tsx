@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { faSquare } from '@fortawesome/free-regular-svg-icons';
 import { faTableCells, faTableCellsLarge } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -27,10 +28,115 @@ const GRID: Record<GridSize, { cols: string; sizes: string }> = {
   },
 };
 
+// Al volver atrás (o adelante) desde una pieza no se repite la entrada de la rejilla.
+// El botón de atrás dispara popstate y Next vuelve a montar la página dentro de su propio manejador:
+// escuchamos en fase de captura para anotarlo antes, y además miramos el evento en curso.
+let lastHistoryNavigation = 0;
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'popstate',
+    () => {
+      lastHistoryNavigation = Date.now();
+    },
+    { capture: true }
+  );
+}
+const cameFromHistory = () =>
+  typeof window !== 'undefined' &&
+  (window.event?.type === 'popstate' || Date.now() - lastHistoryNavigation < 1500);
+
 // Parte interactiva de la página de categoría: título, filtros por tipo, recuento, tamaño de la rejilla y piezas
 export default function CategoryProducts({ title, products }: CategoryProductsProps) {
   const [selectedFilter, setSelectedFilter] = useState<ProductType | null>(null);
   const [gridSize, setGridSize] = useState<GridSize>('small');
+  // Solo sin View Transitions: las fichas reaparecen en cascada (cambia la key de la lista para reiniciarla)
+  const [cascadeKey, setCascadeKey] = useState(0);
+  const [cascadeFrom, setCascadeFrom] = useState(0);
+  // Entrada al llegar: cascada corta de las primeras fichas (CSS .grid-enter). En el servidor siempre true,
+  // así coincide con la primera carga; en el cliente, false si se vuelve atrás desde una pieza.
+  const [entering, setEntering] = useState(() => !cameFromHistory());
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // La entrada solo vale para la llegada: después, las fichas nuevas (al filtrar) no deben volver a hacerla
+  useEffect(() => {
+    if (!entering) return;
+    const timer = window.setTimeout(() => setEntering(false), 1000);
+    return () => window.clearTimeout(timer);
+  }, [entering]);
+
+  const cardsIn = () => Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-product-id]') ?? []);
+  const nameVisibleCards = () => {
+    cardsIn().forEach((li) => {
+      const r = li.getBoundingClientRect();
+      const card = li.firstElementChild as HTMLElement | null;
+      if (!card) return;
+      if (r.bottom > 0 && r.top < window.innerHeight) {
+        card.style.viewTransitionName = `card-${li.dataset.productId}`;
+      } else {
+        card.style.viewTransitionName = '';
+      }
+    });
+  };
+  const clearCardNames = () =>
+    cardsIn().forEach((li) => {
+      const card = li.firstElementChild as HTMLElement | null;
+      if (card) card.style.viewTransitionName = '';
+    });
+
+  // Aplica un cambio de la rejilla con animación: las fichas visibles viajan a su nuevo sitio (View Transitions);
+  // las que desaparecen se desvanecen y las nuevas aparecen. Sin soporte, cascada; con «reducir movimiento», al instante.
+  // anchorFrom: índice desde el que cuenta la cascada de la alternativa (la primera ficha visible).
+  const animateChange = (update: () => void, anchorFrom = 0) => {
+    const apply = () => {
+      flushSync(() => setEntering(false));
+      update();
+    };
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      apply();
+    } else if ('startViewTransition' in document) {
+      // Solo viajan las fichas que se ven antes o después del cambio: fotografiar las de fuera de pantalla
+      // retrasa el inicio de la animación casi un segundo. Las demás cambian al instante (no se ven).
+      nameVisibleCards();
+      const transition = document.startViewTransition(() => {
+        apply();
+        nameVisibleCards();
+      });
+      transition.finished.finally(clearCardNames);
+    } else {
+      apply();
+      setCascadeFrom(anchorFrom);
+      setCascadeKey((k) => k + 1);
+    }
+  };
+
+  // Cambio de tamaño. Se fija la primera pieza visible para que siga en pantalla tras el cambio
+  // (al pasar de 4 a 3 columnas la página se alarga y, si no, acabarías viendo otras piezas).
+  const changeGridSize = (next: GridSize) => {
+    if (next === gridSize) return;
+
+    const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+    const items = Array.from(listRef.current?.children ?? []) as HTMLElement[];
+    const anchor = items.find((li) => li.getBoundingClientRect().bottom > headerBottom + 8);
+    const anchorId = anchor?.dataset.productId;
+    const anchorTop = anchor?.getBoundingClientRect().top ?? 0;
+
+    animateChange(() => {
+      flushSync(() => setGridSize(next));
+      // Si la lista ya estaba por debajo de la cabecera no hace falta mover nada
+      if (anchorId && listRef.current && listRef.current.getBoundingClientRect().top < headerBottom) {
+        const el = listRef.current.querySelector<HTMLElement>(`[data-product-id="${anchorId}"]`);
+        if (el) window.scrollBy(0, el.getBoundingClientRect().top - anchorTop);
+      }
+    }, Math.max(0, anchor ? items.indexOf(anchor) : 0));
+  };
+
+  // Cambio de subcategoría: las piezas que siguen se recolocan, las demás se van y las nuevas aparecen
+  const changeFilter = (next: ProductType | null) => {
+    if (next === selectedFilter) return;
+    animateChange(() => flushSync(() => setSelectedFilter(next)));
+  };
 
   // Filtros únicos disponibles para esta categoría ("Nueva colección" siempre la primera)
   const uniqueFilters = Array.from(new Set(products.filter((p) => p.type).map((p) => p.type))) as ProductType[];
@@ -61,7 +167,7 @@ export default function CategoryProducts({ title, products }: CategoryProductsPr
             <FilterButtons
               filters={availableFilters}
               selectedFilter={selectedFilter}
-              onFilterChange={setSelectedFilter}
+              onFilterChange={changeFilter}
             />
           )}
         </div>
@@ -77,7 +183,7 @@ export default function CategoryProducts({ title, products }: CategoryProductsPr
                 <button
                   key={option.value}
                   type="button"
-                  onClick={() => setGridSize(option.value)}
+                  onClick={() => changeGridSize(option.value)}
                   aria-pressed={isActive}
                   aria-label={option.label}
                   title={option.label}
@@ -95,10 +201,25 @@ export default function CategoryProducts({ title, products }: CategoryProductsPr
       </div>
 
       {count > 0 ? (
-        <ul className={`grid gap-3 pt-5 md:gap-5 md:pt-8 xl:gap-x-8 xl:gap-y-10 ${GRID[gridSize].cols}`}>
+        <ul
+          ref={listRef}
+          key={cascadeKey}
+          className={`grid gap-5 pt-5 md:pt-8 xl:gap-x-8 xl:gap-y-10 ${GRID[gridSize].cols} ${
+            cascadeKey > 0 ? 'grid-cascade' : ''
+          } ${entering ? 'grid-enter' : ''}`}
+        >
           {filteredProducts.map((product, i) => (
-            <li key={product.id}>
-              <ProductCard product={product} priority={i < 4} showCategory={false} sizes={GRID[gridSize].sizes} />
+            <li
+              key={product.id}
+              data-product-id={product.id}
+              style={{ '--i': Math.min(Math.max(i - cascadeFrom, 0), 12) } as React.CSSProperties}
+            >
+              <ProductCard
+                product={product}
+                priority={i < 4}
+                showCategory={false}
+                sizes={GRID[gridSize].sizes}
+              />
             </li>
           ))}
         </ul>

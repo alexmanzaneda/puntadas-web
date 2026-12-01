@@ -139,12 +139,11 @@
   }
 
   /* Ficha de pieza (ProductCard): foto y nombre en un mismo panel de piedra, sin borde ni sombra.
-     Responde al ratón (piedra → arena, zoom y subrayado del nombre) y al dedo (se hunde un poco al pulsar). */
+     Misma respuesta con ratón (al pasar) y con el dedo (al tocar, vía data-pressed, ver TouchPress.tsx):
+     piedra → arena, zoom suave de la foto y subrayado del nombre. */
   .product-card {
     background: var(--stone);
-    transition:
-      background-color 400ms var(--ease-out),
-      transform 150ms var(--ease-out);
+    transition: background-color 400ms var(--ease-out);
   }
   .product-card-img {
     transition: transform 500ms var(--ease-out);
@@ -152,7 +151,28 @@
   .product-card-meta {
     transition: color 400ms var(--ease-out);
   }
-  /* Solo con ratón: en el móvil el hover se quedaría pegado tras tocar */
+  /* Con el dedo la respuesta tiene que verse en un toque corto: transiciones más rápidas */
+  .product-card[data-pressed] {
+    transition-duration: 120ms;
+  }
+  .product-card[data-pressed] .product-card-img {
+    transition-duration: 300ms;
+  }
+  .product-card[data-pressed] {
+    background: var(--sand);
+  }
+  .product-card[data-pressed] .product-card-img {
+    transform: scale(1.05);
+  }
+  .product-card[data-pressed] .link-line::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  /* Sobre arena, el gris no llega al contraste mínimo: pasa a carbón */
+  .product-card[data-pressed] .product-card-meta {
+    color: var(--ink);
+  }
+  /* Solo con ratón: en pantallas táctiles el hover se quedaría pegado tras tocar */
   @media (hover: hover) {
     .product-card:hover {
       background: var(--sand);
@@ -164,14 +184,9 @@
       transform: scaleX(1);
       transform-origin: left;
     }
-    /* Sobre arena, el gris no llega al contraste mínimo: pasa a carbón */
     .product-card:hover .product-card-meta {
       color: var(--ink);
     }
-  }
-  .product-card:active {
-    background: var(--sand);
-    transform: scale(0.98);
   }
   .product-card:focus-visible {
     outline: 1px solid var(--ink);
@@ -182,13 +197,35 @@
     transform-origin: left;
   }
   @media (prefers-reduced-motion: reduce) {
-    .product-card,
     .product-card-img {
-      transition: background-color 400ms var(--ease-out);
+      transition: none;
     }
-    .product-card:active,
-    .product-card:hover .product-card-img {
+    .product-card:hover .product-card-img,
+    .product-card[data-pressed] .product-card-img {
       transform: none;
+    }
+  }
+
+  /* Entrada al llegar a una categoría: solo las primeras 8 fichas (la primera pantalla), en cascada corta.
+     Las de más abajo ya están puestas cuando llegas a ellas. */
+  .grid-enter > li:nth-child(-n + 8) {
+    animation: grid-in 400ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grid-enter > li {
+      animation: none !important;
+    }
+  }
+
+  /* Alternativa sin View Transitions: las fichas visibles reaparecen en cascada */
+  .grid-cascade > li {
+    animation: grid-in 420ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 30ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grid-cascade > li {
+      animation: none;
     }
   }
 
@@ -391,4 +428,42 @@
   to {
     transform: scale(1.08) translateX(-1.5%);
   }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grid-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* Cambio de tamaño de la rejilla (CategoryProducts): las fichas viajan a su nuevo sitio con View Transitions.
+   El resto de la página cambia sin fundido (root, más específico que *); dentro de cada ficha, la imagen
+   antigua se va rápido y la nueva entra al final, para que el texto no se vea estirado durante el viaje.
+   Fuera de @layer para que Tailwind no las descarte. */
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(*) {
+  animation: vt-fade-out 120ms ease-out both;
+}
+::view-transition-new(*) {
+  animation: vt-fade-in 220ms ease-out 160ms both;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }
