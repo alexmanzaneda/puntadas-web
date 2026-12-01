@@ -144,6 +144,9 @@
   .product-card {
     background: var(--stone);
     transition: background-color 400ms var(--ease-out);
+    /* Sin el velo oscuro que el navegador pone por defecto al tocar un enlace (en iPhone se quedaba
+       la ficha «pintada» mientras cargaba la página siguiente): la respuesta al dedo es data-pressed */
+    -webkit-tap-highlight-color: transparent;
   }
   .product-card-img {
     transition: transform 500ms var(--ease-out);
@@ -172,8 +175,8 @@
   .product-card[data-pressed] .product-card-meta {
     color: var(--ink);
   }
-  /* Solo con ratón: en pantallas táctiles el hover se quedaría pegado tras tocar */
-  @media (hover: hover) {
+  /* Solo con ratón de verdad: algunos móviles y tablets dicen admitir hover y el efecto se quedaría pegado tras tocar */
+  @media (hover: hover) and (pointer: fine) {
     .product-card:hover {
       background: var(--sand);
     }
