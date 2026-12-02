@@ -103,16 +103,19 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <>
       <main>
-        <div className="grid gap-10 md:grid-cols-12 md:gap-x-8 md:px-gutter md:pt-6">
+        {/* Dos composiciones: con `split:` (tablet en horizontal y escritorio), fotos a la izquierda e
+            información fija a la derecha. En móvil y tablet en vertical, la foto arriba y la información debajo;
+            en la tablet, en dos columnas: nombre y descripción a la izquierda, encargar y detalles a la derecha */}
+        <div className="grid gap-10 split:grid-cols-12 split:gap-x-8 split:px-gutter split:pt-6">
           {/* Fotos */}
-          <div className="md:col-span-7">
+          <div className="split:col-span-7">
             <ImageGallery images={product.images} alt={product.name} />
           </div>
 
-          {/* Información: se queda fija mientras pasan las fotos */}
-          <div className="px-gutter md:col-span-5 md:px-0">
-            <div className="md:sticky md:top-28 md:pl-6 lg:pl-12">
-              <nav aria-label="Ruta" className="text-small text-muted">
+          {/* Información: con `split:`, se queda fija mientras pasan las fotos */}
+          <div className="px-gutter split:col-span-5 split:px-0">
+            <div className="md:grid md:grid-cols-2 md:gap-x-10 split:sticky split:top-28 split:block split:pl-6 split:lg:pl-12">
+              <nav aria-label="Ruta" className="text-small text-muted md:col-span-2">
                 <Link href="/" className="link-line">
                   Inicio
                 </Link>
@@ -124,28 +127,33 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </Link>
               </nav>
 
-              <div className="mt-6 flex items-start justify-between gap-6">
-                <h1 className="text-head">{product.name}</h1>
-                {/* Caja de una línea del título (text-head, interlineado 1.08): el icono queda centrado
-                    en la primera línea aunque el nombre ocupe dos, sin añadir alto */}
-                <div className="flex h-[1.08em] shrink-0 items-center text-head">
-                  <ShareButton productName={product.name} productId={product.id} />
+              <div>
+                <div className="mt-6 flex items-start justify-between gap-6">
+                  <h1 className="text-head">{product.name}</h1>
+                  {/* Caja de una línea del título (text-head, interlineado 1.08): el icono queda centrado
+                      en la primera línea aunque el nombre ocupe dos, sin añadir alto */}
+                  <div className="flex h-[1.08em] shrink-0 items-center text-head">
+                    <ShareButton productName={product.name} productId={product.id} />
+                  </div>
                 </div>
-              </div>
-              <p className="mt-4 text-small text-muted">{product.inStock ? 'Disponible por encargo' : 'Agotado'}</p>
+                <p className="mt-4 text-small text-muted">{product.inStock ? 'Disponible por encargo' : 'Agotado'}</p>
 
-              <p className="mt-8 max-w-[46ch] text-body">{product.description}</p>
-
-              <div className="mt-6 flex flex-col gap-5 md:mt-10">
-                <OrderButton href={orderHref} hideFromId="relacionados" />
-                <p className="text-small text-muted">Precio bajo consulta. Te respondemos con el precio y el plazo.</p>
-                <Link href="/contacto" className="link-line self-start text-small">
-                  Hacer una pregunta
-                </Link>
+                <p className="mt-8 max-w-[46ch] text-body">{product.description}</p>
               </div>
 
-              <div className="mt-12">
-                <Accordion items={details} />
+              {/* En la tablet en vertical, columna derecha: arranca a la altura del nombre */}
+              <div className="mt-6 split:mt-10">
+                <div className="flex flex-col gap-5">
+                  <OrderButton href={orderHref} hideFromId="relacionados" />
+                  <p className="text-small text-muted">Precio bajo consulta. Te respondemos con el precio y el plazo.</p>
+                  <Link href="/contacto" className="link-line self-start text-small">
+                    Hacer una pregunta
+                  </Link>
+                </div>
+
+                <div className="mt-12">
+                  <Accordion items={details} />
+                </div>
               </div>
             </div>
           </div>

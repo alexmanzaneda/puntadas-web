@@ -8,6 +8,13 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      screens: {
+        // Composición en dos columnas (fotos a la izquierda, información fija a la derecha): pantallas
+        // anchas y bajas. Tablet en horizontal y, desde 1280 px, cualquier pantalla. Una tablet en vertical
+        // (768–1279 px) es estrecha y alta: usa su propia composición (ver la ficha, DESIGN.md §6).
+        // Va después de las de Tailwind, así que `split:` manda sobre `md:` / `lg:`.
+        split: { raw: '(min-width: 768px) and (orientation: landscape), (min-width: 1280px)' },
+      },
       // Tokens del sistema de diseño: los valores viven en globals.css (:root), ver DESIGN.md
       colors: {
         paper: "var(--paper)",
