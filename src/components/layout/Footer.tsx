@@ -26,11 +26,11 @@ const socialLinks = [
 export default function Footer() {
   return (
     <footer className="mt-section bg-stone px-gutter">
-      <div className="grid grid-cols-2 gap-x-6 gap-y-10 pt-12 md:grid-cols-12 md:gap-x-8 md:pt-16">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-6 pt-10 md:grid-cols-12 md:gap-x-8 md:pt-16">
         <div className="col-span-2 md:col-span-6 xl:col-span-5">
           <p className="max-w-[24ch] font-display text-lead">Cosido a mano en Barcelona, una pieza cada vez.</p>
           {/* Los iconos van centrados en una zona táctil de 44 px: el margen negativo los alinea con el texto */}
-          <ul className="-ml-[11px] mt-4 flex gap-1">
+          <ul className="-ml-[11px] mt-2 flex gap-1 md:mt-4">
             {socialLinks.map((link) => (
               <li key={link.href}>
                 <a
@@ -76,15 +76,16 @@ export default function Footer() {
         </nav>
       </div>
 
-      {/* Línea legal: centrada bajo una línea fina; en móvil en dos líneas, desde tablet en una */}
-      <div className="mt-10 flex flex-col items-center gap-1 border-t border-line pb-6 pt-5 text-small text-muted md:mt-12 md:flex-row md:justify-center md:gap-0">
-        <p>© {new Date().getFullYear()} Puntadas · Barcelona</p>
+      {/* Línea legal: centrada en una sola línea bajo una línea fina.
+          En móvil sin «Barcelona» (ya lo dice la frase) para que quepa hasta en 320 px */}
+      <div className="mt-8 flex flex-wrap items-center justify-center border-t border-line pb-5 pt-4 text-small text-muted md:mt-12 md:pb-6 md:pt-5">
+        <p>
+          © {new Date().getFullYear()} Puntadas<span className="hidden md:inline"> · Barcelona</span>
+        </p>
         <ul className="flex items-center">
-          {legalLinks.map((link, i) => (
+          {legalLinks.map((link) => (
             <li key={link.href} className="flex items-center">
-              <span aria-hidden="true" className={i === 0 ? 'hidden md:inline' : undefined}>
-                &nbsp;·&nbsp;
-              </span>
+              <span aria-hidden="true">&nbsp;·&nbsp;</span>
               <Link href={link.href} className="link-line">
                 {link.label}
               </Link>
