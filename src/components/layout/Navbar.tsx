@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { categoryCovers, getCategoryRoute } from '@/lib/categories';
 import { INSTAGRAM_URL, WHATSAPP_URL } from '@/lib/constants';
 
@@ -36,16 +36,36 @@ function MenuIcon() {
   );
 }
 
-// Sobre de línea fina (1 px), a juego con el menú: rectángulo, solapa en V y las dos diagonales de abajo
+// Sobre de línea fina (1 px), a juego con el menú: rectángulo, V de las esquinas de arriba al centro y las
+// dos diagonales de abajo. Al abrir (.envelope-icon en globals.css), una copia de la V —la solapa— se voltea
+// hacia arriba y la V de siempre queda como boca del bolsillo, por la que asoma el papel. Orden de dibujo,
+// de atrás adelante: solapa, sobre, papel (recortado por la boca) y, delante, la boca y las diagonales.
 function EnvelopeIcon() {
+  // id del recorte, único por si el icono se repite algún día (sin los caracteres especiales de useId)
+  const pocketId = `envelope-pocket-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
-    <svg aria-hidden="true" viewBox="0 0 22 14" className="h-[14px] w-[22px]" fill="none">
-      <path
-        d="M.5.5h21v13H.5zM.5.5 11 7.5 21.5.5M.5 13.5l8.1-7.6M21.5 13.5l-8.1-7.6"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinejoin="miter"
-      />
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 22 14"
+      className="envelope-icon h-[14px] w-[22px] overflow-visible"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1"
+      strokeLinejoin="miter"
+    >
+      <defs>
+        {/* Todo lo que queda por encima de la boca del bolsillo */}
+        <clipPath id={pocketId}>
+          <path d="M-3-14H25V.5H21.5L11 7.5.5.5H-3z" />
+        </clipPath>
+      </defs>
+      <path className="envelope-flap" d="M.5.5 11 7.5 21.5.5" />
+      <path d="M.5.5h21v13H.5z" />
+      {/* Papel en el tono del fondo de la web, para tapar lo que queda detrás */}
+      <g clipPath={`url(#${pocketId})`}>
+        <rect className="envelope-letter" x="3.5" y="-3.5" width="15" height="16" fill="var(--paper)" />
+      </g>
+      <path d="M.5.5 11 7.5 21.5.5M.5 13.5l8.1-7.6M21.5 13.5l-8.1-7.6" />
     </svg>
   );
 }
@@ -60,6 +80,9 @@ export default function Navbar() {
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const close = () => setIsOpen(false);
+  // Sobre de «Encargar»: abierto mientras estás en contacto; al tocarlo empieza a abrirse ya, sin esperar a la página
+  const [isOrdering, setIsOrdering] = useState(false);
+  const isEnvelopeOpen = pathname === '/contacto' || isOrdering;
 
   // Menú abierto: sin scroll de fondo, el resto de la página inactivo (solo cabecera y menú) y Escape para salir
   useEffect(() => {
@@ -85,7 +108,10 @@ export default function Navbar() {
     };
   }, [isOpen]);
 
-  useEffect(() => setIsOpen(false), [pathname]);
+  useEffect(() => {
+    setIsOpen(false);
+    setIsOrdering(false);
+  }, [pathname]);
 
   // El panel de la propietaria tiene su propia cabecera
   if (pathname.startsWith('/panel')) return null;
@@ -144,7 +170,13 @@ export default function Navbar() {
           <Link
             href="/contacto"
             aria-label="Encargar"
-            onClick={close}
+            aria-current={pathname === '/contacto' ? 'page' : undefined}
+            data-open={isEnvelopeOpen || undefined}
+            onClick={(e) => {
+              close();
+              // Solo un toque normal: abrir en otra pestaña no cambia de página aquí
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) setIsOrdering(true);
+            }}
             className="flex h-11 w-11 items-center justify-end justify-self-end md:hidden"
           >
             <EnvelopeIcon />
