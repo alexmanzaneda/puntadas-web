@@ -41,8 +41,12 @@
 }
 
 @layer base {
+  /* El fondo del documento es piedra, el tono del footer: es lo que asoma cuando Safari
+     rebota al tirar más allá del final (o sobra pantalla en páginas cortas).
+     El contenido va sobre el hueso del body */
   html {
     -webkit-text-size-adjust: 100%;
+    background: var(--stone);
   }
 
   body {
