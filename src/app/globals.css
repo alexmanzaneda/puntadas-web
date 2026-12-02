@@ -153,6 +153,11 @@
     /* Sin el velo oscuro que el navegador pone por defecto al tocar un enlace (en iPhone se quedaba
        la ficha «pintada» mientras cargaba la página siguiente): la respuesta al dedo es data-pressed */
     -webkit-tap-highlight-color: transparent;
+    /* Al mantener el dedo, el móvil seleccionaba la ficha: el velo de selección (carbón), multiplicado
+       sobre la foto (.blend), la dejaba casi negra hasta tocar en otro sitio. No se toca
+       -webkit-touch-callout: el menú de «abrir en pestaña nueva» se queda */
+    -webkit-user-select: none;
+    user-select: none;
   }
   .product-card-img {
     transition: transform 500ms var(--ease-out);
