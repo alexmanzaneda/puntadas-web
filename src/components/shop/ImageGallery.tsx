@@ -29,7 +29,9 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
   };
 
   return (
-    <div>
+    // Al llegar, las fotos aparecen con un fundido (sin escalar). Va en este contenedor y no en las capas
+    // `.blend`: con la opacidad en la capa, el fondo blanco de la foto dejaría de fundirse con la piedra.
+    <div className="photo-enter">
       {/* Móvil y tablet en vertical: carrusel. En el móvil, fotos 4:5; en la tablet, la foto ocupa el ancho
           y deja debajo sitio para el nombre y el botón de encargar, que así entran en la primera pantalla */}
       <div className="relative split:hidden">

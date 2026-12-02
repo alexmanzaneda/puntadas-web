@@ -85,6 +85,9 @@ const details = [
   },
 ];
 
+// Escalonado de la entrada de la información (.info-enter, ver globals.css)
+const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as React.CSSProperties;
+
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
   const product = await getProductById(id);
@@ -115,7 +118,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
           {/* Información: con `split:`, se queda fija mientras pasan las fotos */}
           <div className="px-gutter split:col-span-5 split:px-0">
             <div className="md:grid md:grid-cols-2 md:gap-x-10 split:sticky split:top-28 split:block split:pl-6 split:lg:pl-12">
-              <nav aria-label="Ruta" className="text-small text-muted md:col-span-2">
+              {/* Entrada en tres tiempos: ruta y nombre, disponibilidad y descripción, bloque de encargar */}
+              <nav aria-label="Ruta" className="info-enter text-small text-muted md:col-span-2">
                 <Link href="/" className="link-line">
                   Inicio
                 </Link>
@@ -128,7 +132,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </nav>
 
               <div>
-                <div className="mt-6 flex items-start justify-between gap-6">
+                <div className="info-enter mt-6 flex items-start justify-between gap-6">
                   <h1 className="text-head">{product.name}</h1>
                   {/* Caja de una línea del título (text-head, interlineado 1.08): el icono queda centrado
                       en la primera línea aunque el nombre ocupe dos, sin añadir alto */}
@@ -136,22 +140,31 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <ShareButton productName={product.name} productId={product.id} />
                   </div>
                 </div>
-                <p className="mt-4 text-small text-muted">{product.inStock ? 'Disponible por encargo' : 'Agotado'}</p>
+                <p className="info-enter mt-4 text-small text-muted" style={delay(80)}>
+                  {product.inStock ? 'Disponible por encargo' : 'Agotado'}
+                </p>
 
-                <p className="mt-8 max-w-[46ch] text-body">{product.description}</p>
+                <p className="info-enter mt-8 max-w-[46ch] text-body" style={delay(80)}>
+                  {product.description}
+                </p>
               </div>
 
               {/* En la tablet en vertical, columna derecha: arranca a la altura del nombre */}
               <div className="mt-6 split:mt-10">
                 <div className="flex flex-col gap-5">
-                  <OrderButton href={orderHref} hideFromId="relacionados" />
-                  <p className="text-small text-muted">Precio bajo consulta. Te respondemos con el precio y el plazo.</p>
-                  <Link href="/contacto" className="link-line self-start text-small">
+                  {/* En el móvil el botón va fijo abajo: su contenedor no se anima (ver .info-enter) */}
+                  <div className="md:info-enter" style={delay(160)}>
+                    <OrderButton href={orderHref} hideFromId="relacionados" />
+                  </div>
+                  <p className="info-enter text-small text-muted" style={delay(160)}>
+                    Precio bajo consulta. Te respondemos con el precio y el plazo.
+                  </p>
+                  <Link href="/contacto" className="info-enter link-line self-start text-small" style={delay(160)}>
                     Hacer una pregunta
                   </Link>
                 </div>
 
-                <div className="mt-12">
+                <div className="info-enter mt-12" style={delay(160)}>
                   <Accordion items={details} />
                 </div>
               </div>

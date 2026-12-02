@@ -238,6 +238,25 @@
     }
   }
 
+  /* Entrada de la ficha, solo al llegar (al hacer scroll, nada): la foto aparece con un fundido, sin escalar
+     (escalarla la emborrona), y la información sube en una cascada corta marcada con --delay en cada bloque.
+     Nunca en un contenedor del botón fijo de encargar del móvil: un transform lo colocaría respecto al
+     contenedor y no a la pantalla mientras dura la animación. */
+  /* `backwards`: al terminar no se queda un transform puesto (crearía un contexto de apilamiento) */
+  .photo-enter {
+    animation: settle 600ms var(--ease-out) backwards;
+  }
+  .info-enter {
+    animation: grid-in 500ms var(--ease-out) backwards;
+    animation-delay: var(--delay, 0ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .photo-enter,
+    .info-enter {
+      animation: none;
+    }
+  }
+
   /* Fila que se desliza de lado sin enseñar la barra de scroll (filtros en móvil) */
   .no-scrollbar {
     scrollbar-width: none;
