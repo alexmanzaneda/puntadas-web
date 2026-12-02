@@ -51,7 +51,6 @@ const config: Config = {
         body: ["var(--step-body)", { lineHeight: "1.7" }],
         lead: ["var(--step-lead)", { lineHeight: "1.25" }],
         head: ["var(--step-head)", { lineHeight: "1.08", letterSpacing: "-0.01em" }],
-        brand: ["var(--step-brand)", { lineHeight: "1", letterSpacing: "0.1em" }],
       },
       spacing: {
         gutter: "var(--gutter)",

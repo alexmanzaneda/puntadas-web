@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { categoryCovers, getCategoryRoute } from '@/lib/categories';
 import { INSTAGRAM_URL, WHATSAPP_URL } from '@/lib/constants';
+import Wordmark from '@/components/ui/Wordmark';
 
 const infoLinks = [
   { href: '/#personaliza', label: 'Personaliza con tu nombre' },
@@ -70,7 +71,7 @@ function EnvelopeIcon() {
   );
 }
 
-// Cabecera de tamaño fijo: desde 1280 px, las cuatro secciones a la izquierda y PUNTADAS en el centro;
+// Cabecera de tamaño fijo: desde 1280 px, las cuatro secciones a la izquierda y el logo (puntadasbcn) en el centro;
 // por debajo (móvil y tablet), el menú a pantalla completa con las fotos de cada categoría.
 // El menú se abre bajo la cabecera, que se queda encima: el mismo botón abre y cierra, y su icono se transforma.
 export default function Navbar() {
@@ -121,7 +122,7 @@ export default function Navbar() {
       <header ref={headerRef} className={`sticky top-0 z-50 ${BAR}`}>
         <div className="grid h-header grid-cols-[1fr_auto_1fr] items-center px-gutter">
           {/* Escritorio: secciones */}
-          {/* Entre 1280 y 1535 px los enlaces van más juntos para no pegarse a PUNTADAS */}
+          {/* Entre 1280 y 1535 px los enlaces van más juntos para no pegarse al logo */}
           <nav aria-label="Secciones" className="hidden pr-6 xl:block">
             <ul className="flex gap-5 2xl:gap-10">
               {categoryCovers.map((cover) => {
@@ -154,12 +155,13 @@ export default function Navbar() {
             <span className="sr-only">Menú</span>
           </button>
 
-          <Link href="/" aria-label="Puntadas, inicio" onClick={close} className="font-display text-brand font-normal">
-            PUNTADAS
+          {/* El logo: «puntadasbcn» dibujado; su alto (--step-logo) crece con la pantalla y es lo más grande de la web */}
+          <Link href="/" aria-label="Puntadas, inicio" onClick={close} className="block">
+            <Wordmark className="h-[var(--step-logo)]" />
           </Link>
 
           {/* A la derecha, el encargo: lleva a contacto, donde se explica el proceso y está el botón de WhatsApp.
-              En móvil el texto no cabe junto a PUNTADAS y se ve solo el sobre */}
+              En móvil el texto no cabe junto al logo y se ve solo el sobre */}
           <Link
             href="/contacto"
             aria-current={pathname === '/contacto' ? 'page' : undefined}

@@ -40,8 +40,8 @@ export default function PersonalizePreview() {
             <span
               aria-hidden="true"
               className="name-embroidery absolute left-1/2 top-[82%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap"
-              // Nunca más grande que el nombre de la marca en la cabecera
-              style={{ fontSize: `min(${fontSize}cqw, var(--step-brand))` }}
+              // Siempre por debajo del logo de la cabecera (como mucho, el 90 % de su alto)
+              style={{ fontSize: `min(${fontSize}cqw, calc(var(--step-logo) * 0.9))` }}
             >
               {shown}
             </span>
