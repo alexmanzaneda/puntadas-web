@@ -1,67 +1,47 @@
 import Image from 'next/image';
-import {
-  INSTAGRAM_HANDLE,
-  INSTAGRAM_URL,
-  whatsappLink,
-} from '@/lib/constants';
+import { whatsappLink } from '@/lib/constants';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-const details = [
-  { term: 'Instagram', value: INSTAGRAM_HANDLE, href: INSTAGRAM_URL },
-  { term: 'Taller', value: 'Barcelona' },
-  { term: 'Envíos', value: 'Península, 2–5 días' },
-];
-
-// Cierre de la home: las telas del taller a sangre y una tarjeta con lo necesario para encargar
+// Cierre de la home, sobre arena: una pieza abierta (el forro de rayas y las asas, de cerca) y, al lado,
+// el título, una frase y el botón de WhatsApp (plazos y envío ya los cuenta «Así se hace un encargo»).
+// La foto va a su tamaño, sin ampliar: de cerca se notaría la compresión y se leería la etiqueta.
+// Móvil y tablet en vertical: primero el texto y el botón, debajo la foto.
 export default function ContactCard() {
   return (
-    <section className="relative mt-section" aria-labelledby="contacto-title">
-      <div className="relative h-[70svh] overflow-hidden md:h-[100svh]">
-        <Image
-          src="/images/home/telas.webp"
-          alt="Pilas de telas dobladas sobre la mesa del taller: vichy, flores, cuadros y leopardo"
-          fill
-          sizes="100vw"
-          className="drift object-cover object-[50%_45%]"
-        />
-      </div>
+    <section className="mt-section bg-sand" aria-labelledby="contacto-title">
+      <div className="grid gap-12 px-gutter py-16 md:py-24 split:grid-cols-12 split:items-center split:gap-x-8">
+        <div className="split:order-2 split:col-span-4 split:col-start-8" data-reveal>
+          <h2 id="contacto-title" className="text-head">
+            Encarga la tuya
+          </h2>
+          <p className="mt-4 max-w-[34ch] text-body">Escríbenos y te contamos telas, plazo y precio. Sin compromiso.</p>
+          <a
+            href={whatsappLink('Hola, me gustaría encargar una pieza de Puntadas.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn mt-8 w-full sm:w-auto"
+          >
+            <FontAwesomeIcon icon={faWhatsapp} className="text-[1.125rem]" />
+            Escribir por WhatsApp
+          </a>
+        </div>
 
-      <div
-        className="relative mx-gutter -mt-24 bg-paper p-7 md:absolute md:left-gutter md:top-16 md:mx-0 md:mt-0 md:w-[420px] md:p-10"
-        data-reveal
-      >
-        <h2 id="contacto-title" className="text-head">
-          Encarga la tuya
-        </h2>
-        <p className="mt-4 text-body">Escríbenos y te contamos telas, plazo y precio. Sin compromiso.</p>
-
-        <dl className="mt-8 space-y-2">
-          {details.map((item) => (
-            <div key={item.term} className="flex items-baseline justify-between gap-4 py-1">
-              <dt className="text-small text-muted">{item.term}</dt>
-              <dd className="text-small">
-                {item.href ? (
-                  <a href={item.href} target="_blank" rel="noopener noreferrer" className="link-line tabular-nums">
-                    {item.value}
-                  </a>
-                ) : (
-                  item.value
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-
-        <a
-          href={whatsappLink('Hola, me gustaría encargar una pieza de Puntadas.')}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn mt-8 w-full"
+        <div
+          className="relative aspect-square w-full overflow-hidden bg-stone split:order-1 split:col-span-6 split:max-h-[80svh] split:w-auto"
+          data-reveal
+          style={{ '--delay': '120ms' } as React.CSSProperties}
         >
-          <FontAwesomeIcon icon={faWhatsapp} className="text-[1.125rem]" />
-          Escribir por WhatsApp
-        </a>
+          <div className="blend drift absolute inset-0">
+            <Image
+              src="/images/bolso/tote/tote-blanca-detalle2.webp"
+              alt="Tote Pana blanca abierta: el forro de rayas beige con su bolsillo y las asas de cinta tejida"
+              fill
+              sizes="(min-width: 1280px) 50vw, (min-width: 768px) and (orientation: landscape) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
       </div>
     </section>
   );

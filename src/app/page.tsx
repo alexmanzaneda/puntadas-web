@@ -15,8 +15,9 @@ export default async function Home() {
   return (
     <>
       <main>
-        <Hero />
-        <NewArrivals products={newArrivals} />
+        {/* La primera novedad protagoniza la portada; las demás, en Novedades */}
+        <Hero product={newArrivals[0]} />
+        <NewArrivals products={newArrivals.slice(1)} />
         <CategoryList />
         <PersonalizePreview />
         <OrderSteps />

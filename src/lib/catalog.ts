@@ -13,8 +13,8 @@ import type { ProductCategory, ProductType, PublicProduct } from '@/types';
 // Cuando Supabase esté activo en producción y estable, se borra la rama local y products.ts.
 const SOURCE = process.env.CATALOG_SOURCE === 'supabase' ? 'supabase' : 'local';
 
-// La home enseña cuatro novedades
-const FEATURED_LIMIT = 4;
+// La home enseña cinco novedades: una en la portada y cuatro en la fila de Novedades
+const FEATURED_LIMIT = 5;
 
 // ---------------------------------------------------------------------------
 // Local (src/data/products.ts)
