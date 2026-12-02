@@ -152,8 +152,8 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Siempre montado para que también se desvanezca al cerrar (.site-menu en globals.css);
-          cerrado queda oculto e inactivo */}
+      {/* Siempre montado para que también se deslice al cerrar (.site-menu en globals.css);
+          cerrado queda fuera de la pantalla, oculto e inactivo */}
       <div
         ref={menuRef}
         id="site-menu"
@@ -164,8 +164,8 @@ export default function Navbar() {
         <nav aria-label="Menú" className="px-gutter pb-20 pt-8">
           {/* Categorías: el nombre en serif manda y la foto pequeña acompaña, para que todo el menú quepa sin scroll */}
           <ul className="grid gap-y-3">
-            {categoryCovers.map((cover, i) => (
-              <li key={cover.category} data-menu-item style={{ animationDelay: `${i * 70}ms` }}>
+            {categoryCovers.map((cover) => (
+              <li key={cover.category}>
                 <Link
                   href={getCategoryRoute(cover.category)}
                   aria-current={pathname === getCategoryRoute(cover.category) ? 'page' : undefined}
