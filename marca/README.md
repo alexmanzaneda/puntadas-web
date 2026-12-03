@@ -8,6 +8,8 @@ Logos, etiquetas y bordados de la marca. Todo se genera desde los trazados de `s
 | `etiquetas/` | El diseño de cada etiqueta a tamaño real (SVG en milímetros, sin fondo), en tinta marrón, negra y cruda | El proveedor que las fabrica |
 | `bordado/` | El monograma para bordar (3, 4,5 y 6 cm) y la palabra a 15 cm | Un taller de bordado, o el programa de la máquina de bordar |
 | `logo/` | Palabra, monograma, horizontal y apilado, en negro, marrón y blanco | Redes, imprenta, cualquier uso fuera de la web |
+| `redes/` | Foto de perfil de Instagram (1080 × 1080, PNG para subir y SVG): monograma solo (la buena, se lee a 110 px) o monograma con la palabra, en crudo con marrón o marrón con crudo | Instagram y otras redes |
+| `../public/` (`favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `logo.png`) | Iconos de la web: pestaña del navegador, pantalla de inicio del móvil y logo para buscadores | La web |
 | `catalogo-etiquetas.html` | La página de la que sale el PDF | Se regenera; se puede abrir en el navegador |
 
 ## Etiquetas

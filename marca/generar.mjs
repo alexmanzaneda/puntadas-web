@@ -360,6 +360,82 @@ const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>
 
 write('catalogo-etiquetas.html', html);
 
+// ---------------------------------------------------------------------------
+// 6. Redes: foto de perfil de Instagram (1080 × 1080; Instagram la recorta en círculo y la enseña a
+//    ~110 px). Fondo crudo y tinta marrón, como la etiqueta cosida. Todo cabe holgado dentro del círculo.
+// ---------------------------------------------------------------------------
+const AVATAR = 1080;
+const AVATARS = {
+  // El monograma solo: lo único que se lee bien a 110 px
+  monograma: (ink) => {
+    const mW = 680, s = mW / MONOGRAM.width, mH = MONOGRAM.height * s;
+    return `<g transform="translate(${fix((AVATAR - mW) / 2)} ${fix((AVATAR - mH) / 2)}) scale(${fix(s)})">${monogram(ink)}</g>`;
+  },
+  // Monograma y palabra: para quien prefiera que se lea el nombre (a 110 px la palabra queda pequeña)
+  apilado: (ink) => {
+    const mW = 330, s = mW / MONOGRAM.width, mH = MONOGRAM.height * s;
+    const wW = 600, wS = wW / WORDMARK.width, gap = 44, h = mH + gap + WORDMARK.height * wS, top = (AVATAR - h) / 2 + 10;
+    return `<g transform="translate(${fix((AVATAR - mW) / 2)} ${fix(top)}) scale(${fix(s)})">${monogram(ink)}</g>` +
+      `<g transform="translate(${fix((AVATAR - wW) / 2)} ${fix(top + mH + gap)}) scale(${fix(wS)})">${wordmark(ink)}</g>`;
+  },
+};
+const AVATAR_COLORS = [
+  { id: 'crudo', base: INK.crudo, ink: INK.marron },
+  { id: 'marron', base: INK.marron, ink: INK.crudo },
+];
+const avatarSvgs = [];
+for (const [name, build] of Object.entries(AVATARS)) {
+  for (const c of AVATAR_COLORS) {
+    avatarSvgs.push(write(`redes/instagram-perfil-${name}-${c.id}.svg`,
+      svgDoc(AVATAR, AVATAR, `<rect width="${AVATAR}" height="${AVATAR}" fill="${c.base}"/>${build(c.ink)}`, { title: 'puntadasbcn · perfil de Instagram' })));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 7. Iconos de la web (public/): la pestaña del navegador, la pantalla de inicio del móvil y el logo
+//    del JSON-LD. Fondo crudo y tinta marrón, como la foto de perfil de Instagram.
+//    A 16-32 px el monograma normal se empasta (mínimo 40 px, DESIGN.md §11): en los tamaños de
+//    pestaña va sin el ojo de la aguja, más ancho dentro del cuadro y con el hilo más grueso,
+//    como en el bordado.
+// ---------------------------------------------------------------------------
+const iconSvg = (size, { small = false } = {}) => {
+  const mW = size * (small ? 0.9 : 0.68), s = mW / MONOGRAM.width, mH = MONOGRAM.height * s;
+  // Cuanto más pequeño, más grueso: a 16 px la aguja y el hilo tienen que llegar a 1 px largo.
+  // La aguja engorda con un trazo de su mismo color alrededor.
+  const weight = Math.min(1.6, Math.max(1, 32 / size));
+  const mark = small
+    ? monogram(INK.marron, { eye: false, threadWidth: 6.5 * weight })
+      .replace('fill-rule="evenodd"', `fill-rule="evenodd" stroke="${INK.marron}" stroke-width="${fix(2.6 * weight)}" stroke-linejoin="round"`)
+    : monogram(INK.marron);
+  return svgDoc(size, size, `<rect width="${size}" height="${size}" fill="${INK.crudo}"/>` +
+    `<g transform="translate(${fix((size - mW) / 2)} ${fix((size - mH) / 2)}) scale(${fix(s)})">${mark}</g>`);
+};
+// El SVG lo usan los navegadores modernos a cualquier tamaño de pestaña
+write('../public/icon.svg', iconSvg(32, { small: true }));
+const sharp = (await import('sharp')).default;
+const png = (svg, size) => sharp(Buffer.from(svg), { density: 72 * 8 }).resize(size, size).png().toBuffer();
+// favicon.ico con 16, 32 y 48 px (PNG dentro del ICO), para navegadores antiguos y buscadores
+const icoSizes = [16, 32, 48];
+const icoPngs = await Promise.all(icoSizes.map((n) => png(iconSvg(n, { small: true }), n)));
+const icoHead = Buffer.alloc(6 + 16 * icoSizes.length);
+icoHead.writeUInt16LE(1, 2);
+icoHead.writeUInt16LE(icoSizes.length, 4);
+let icoOffset = icoHead.length;
+icoSizes.forEach((n, i) => {
+  const e = 6 + 16 * i;
+  icoHead.writeUInt8(n, e);
+  icoHead.writeUInt8(n, e + 1);
+  icoHead.writeUInt16LE(1, e + 4);
+  icoHead.writeUInt16LE(32, e + 6);
+  icoHead.writeUInt32LE(icoPngs[i].length, e + 8);
+  icoHead.writeUInt32LE(icoOffset, e + 12);
+  icoOffset += icoPngs[i].length;
+});
+write('../public/favicon.ico', Buffer.concat([icoHead, ...icoPngs]));
+// Pantalla de inicio del iPhone (iOS redondea las esquinas) y logo del JSON-LD de layout.tsx
+write('../public/apple-touch-icon.png', await png(iconSvg(180), 180));
+write('../public/logo.png', await png(iconSvg(512), 512));
+
 // PDF con Chrome o Edge (sin cabeceras ni pies del navegador)
 const BROWSERS = [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -373,6 +449,13 @@ if (browser) {
   execFileSync(browser, ['--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=15000',
     `--print-to-pdf=${resolve(ROOT, PDF)}`, pathToFileURL(join(ROOT, 'catalogo-etiquetas.html')).href], { stdio: 'ignore' });
   made.push(PDF);
+  // PNG de las fotos de perfil (Instagram no acepta SVG)
+  for (const rel of avatarSvgs) {
+    const png = rel.replace(/\.svg$/, '.png');
+    execFileSync(browser, ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--window-size=${AVATAR},${AVATAR}`,
+      `--screenshot=${resolve(ROOT, png)}`, pathToFileURL(join(ROOT, rel)).href], { stdio: 'ignore' });
+    made.push(png);
+  }
 } else {
   console.warn('No encuentro Chrome ni Edge: abre marca/catalogo-etiquetas.html y guárdalo como PDF desde el navegador.');
 }

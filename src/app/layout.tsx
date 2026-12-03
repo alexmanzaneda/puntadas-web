@@ -51,8 +51,12 @@ export const metadata: Metadata = {
     description: "Bolsos, accesorios y neceseres hechos a mano en Barcelona",
   },
   icons: {
-    icon: "/favicon.ico",
-    apple: "/logo.png",
+    // Se generan con `node marca/generar.mjs` (DESIGN.md §11)
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
 };
 
