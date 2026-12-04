@@ -9,6 +9,7 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/contacto' },
   title: 'Contacto | Puntadas',
   description: 'Los encargos se hacen por WhatsApp. Te contamos telas, plazo y precio de cada pieza, sin compromiso.',
 };

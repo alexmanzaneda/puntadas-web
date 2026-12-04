@@ -93,7 +93,8 @@ Ideas valoradas y aparcadas (con lo ya decidido sobre cómo hacerlas) en **`MEJO
 
 ## SEO
 
-- Metadatos globales y JSON-LD `LocalBusiness` en `src/app/layout.tsx`.
+- Metadatos globales (título y descripción de la home) y JSON-LD `WebSite` + `Organization` en `src/app/layout.tsx`. El nombre del sitio para Google es «puntadasbcn» (con Instagram en `sameAs`).
+- Cada página lleva su `title`, `description` y `alternates.canonical`.
 - `src/app/sitemap.ts` genera rutas estáticas + una por producto: si añades una categoría o página, añádela también ahí.
 
 ## Contacto de la marca

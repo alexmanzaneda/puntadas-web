@@ -5,6 +5,7 @@ import Footer from '@/components/layout/Footer';
 import { getCategoryRoute } from '@/lib/categories';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/nosotros' },
   title: 'El taller | Puntadas',
   description: 'Puntadas cose a mano en Barcelona bolsos, neceseres, correas y accesorios, una pieza cada vez.',
 };

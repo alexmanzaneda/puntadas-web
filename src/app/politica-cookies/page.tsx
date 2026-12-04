@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import LegalPage from '@/components/ui/LegalPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/politica-cookies' },
   title: 'Cookies | Puntadas',
   description: 'Esta web no usa cookies ni píxeles de publicidad.',
 };

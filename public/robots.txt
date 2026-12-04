@@ -1,14 +1,7 @@
-# Puntadas - robots.txt
-# Guide for search engine crawlers
+# puntadasbcn.com · instrucciones para buscadores
 
 User-agent: *
 Allow: /
 Disallow: /panel
-Disallow: /.next
-Disallow: /node_modules
 
-# Sitemaps
 Sitemap: https://puntadasbcn.com/sitemap.xml
-
-# Crawl delay (optional, helps reduce server load)
-Crawl-delay: 1

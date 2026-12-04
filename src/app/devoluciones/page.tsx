@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import LegalPage from '@/components/ui/LegalPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/devoluciones' },
   title: 'Devoluciones | Puntadas',
   description: 'Cómo actuamos si tu pieza llega con un defecto. Las piezas se hacen por encargo y no admiten devolución.',
 };

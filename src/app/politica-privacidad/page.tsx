@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import LegalPage from '@/components/ui/LegalPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/politica-privacidad' },
   title: 'Privacidad | Puntadas',
   description: 'Esta web no recoge datos personales. Lo que compartes por WhatsApp solo se usa para tu encargo.',
 };

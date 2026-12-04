@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     openGraph: {
       type: 'website',
       locale: 'es_ES',
-      siteName: 'Puntadas',
+      siteName: 'puntadasbcn',
       url,
       title,
       description,

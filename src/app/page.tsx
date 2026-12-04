@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Footer from '@/components/layout/Footer';
 import About from '@/components/home/About';
 import CategoryList from '@/components/home/CategoryList';
@@ -7,6 +8,11 @@ import NewArrivals from '@/components/home/NewArrivals';
 import OrderSteps from '@/components/home/OrderSteps';
 import PersonalizePreview from '@/components/home/PersonalizePreview';
 import { getFeaturedProducts } from '@/lib/catalog';
+
+// Título y descripción de la home: los de layout.tsx
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 export default async function Home() {
   // Novedades: las piezas marcadas como destacadas (ver src/lib/catalog.ts)

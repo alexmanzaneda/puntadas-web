@@ -5,6 +5,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import { WHATSAPP_URL } from '@/lib/constants';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/preguntas-frecuentes' },
   title: 'Preguntas frecuentes | Puntadas',
   description: 'Plazos, personalización, pago y envíos de las piezas de Puntadas, cosidas a mano en Barcelona.',
 };
