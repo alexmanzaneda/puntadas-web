@@ -397,9 +397,13 @@ for (const [name, build] of Object.entries(AVATARS)) {
 //    A 16-32 px el monograma normal se empasta (mínimo 40 px, DESIGN.md §11): en los tamaños de
 //    pestaña va sin el ojo de la aguja, más ancho dentro del cuadro y con el hilo más grueso,
 //    como en el bordado.
+//    La pestaña va en círculo, como la foto de Instagram (en barras oscuras pesa menos que un cuadrado).
+//    El icono del iPhone y logo.png, cuadrados y sin transparencias: iOS les pone sus esquinas y pinta
+//    de negro lo transparente, y cada servicio recorta el logo a su manera.
 // ---------------------------------------------------------------------------
-const iconSvg = (size, { small = false } = {}) => {
-  const mW = size * (small ? 0.9 : 0.68), s = mW / MONOGRAM.width, mH = MONOGRAM.height * s;
+const iconSvg = (size, { small = false, circle = false } = {}) => {
+  // En el círculo el monograma (más ancho que alto) se encoge para que la cola del hilo no toque el borde
+  const mW = size * (circle ? 0.8 : small ? 0.9 : 0.68), s = mW / MONOGRAM.width, mH = MONOGRAM.height * s;
   // Cuanto más pequeño, más grueso: a 16 px la aguja y el hilo tienen que llegar a 1 px largo.
   // La aguja engorda con un trazo de su mismo color alrededor.
   const weight = Math.min(1.6, Math.max(1, 32 / size));
@@ -407,16 +411,19 @@ const iconSvg = (size, { small = false } = {}) => {
     ? monogram(INK.marron, { eye: false, threadWidth: 6.5 * weight })
       .replace('fill-rule="evenodd"', `fill-rule="evenodd" stroke="${INK.marron}" stroke-width="${fix(2.6 * weight)}" stroke-linejoin="round"`)
     : monogram(INK.marron);
-  return svgDoc(size, size, `<rect width="${size}" height="${size}" fill="${INK.crudo}"/>` +
+  const base = circle
+    ? `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${INK.crudo}"/>`
+    : `<rect width="${size}" height="${size}" fill="${INK.crudo}"/>`;
+  return svgDoc(size, size, base +
     `<g transform="translate(${fix((size - mW) / 2)} ${fix((size - mH) / 2)}) scale(${fix(s)})">${mark}</g>`);
 };
 // El SVG lo usan los navegadores modernos a cualquier tamaño de pestaña
-write('../public/icon.svg', iconSvg(32, { small: true }));
+write('../public/icon.svg', iconSvg(32, { small: true, circle: true }));
 const sharp = (await import('sharp')).default;
 const png = (svg, size) => sharp(Buffer.from(svg), { density: 72 * 8 }).resize(size, size).png().toBuffer();
 // favicon.ico con 16, 32 y 48 px (PNG dentro del ICO), para navegadores antiguos y buscadores
 const icoSizes = [16, 32, 48];
-const icoPngs = await Promise.all(icoSizes.map((n) => png(iconSvg(n, { small: true }), n)));
+const icoPngs = await Promise.all(icoSizes.map((n) => png(iconSvg(n, { small: true, circle: true }), n)));
 const icoHead = Buffer.alloc(6 + 16 * icoSizes.length);
 icoHead.writeUInt16LE(1, 2);
 icoHead.writeUInt16LE(icoSizes.length, 4);
