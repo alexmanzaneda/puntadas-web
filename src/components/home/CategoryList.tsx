@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { categoryCovers, getCategoryRoute } from '@/lib/categories';
 
 // El catálogo por categorías, como un índice: el nombre en grande y, a la derecha, una miniatura de su foto
-// (como en el menú). Novedades ya enseña fichas en fila: aquí no se repite otra rejilla de fotos.
+// (como en el menú). El carrusel de la portada ya enseña las piezas: aquí no se repite otra fila de fotos.
 export default function CategoryList() {
   return (
     <section className="pt-section" aria-labelledby="categorias-title">

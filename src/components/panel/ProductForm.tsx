@@ -387,8 +387,8 @@ export default function ProductForm({
           no="No, ocultarla"
         />
         <YesNo
-          label="¿Sale en Novedades de la portada?"
-          hint="En la portada salen las 4 últimas piezas que marques."
+          label="¿Sale de las primeras en la portada?"
+          hint="Las 5 últimas piezas que marques salen las primeras al entrar en la web."
           value={isFeatured}
           onChange={setIsFeatured}
           yes="Sí"

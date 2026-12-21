@@ -54,7 +54,7 @@ Definido en `src/types/index.ts`.
 
 - `category`: `Bolso | Neceser | Correa | Accesorio`. Cada una tiene su ruta en `src/lib/categories.ts`. **Usa siempre `getCategoryRoute()`**, no escribas rutas a mano.
 - `type` (opcional): subcolección que alimenta los filtros de la página de categoría (`Ganchillo`, `Denim`, `Nueva colección`…).
-- Novedades de la home: las piezas marcadas como destacadas (`is_featured` en Supabase; `NEW_ARRIVAL_IDS` mientras el catálogo sea local). Ver `getFeaturedProducts()` en `src/lib/catalog.ts`.
+- Carrusel de la portada: primero las piezas marcadas como destacadas (`is_featured` en Supabase; `NEW_ARRIVAL_IDS` mientras el catálogo sea local) y después se completa con piezas de cada categoría. Ver `getHeroProducts()` en `src/lib/catalog.ts`.
 - `id`: slug en minúsculas con guiones, con prefijo de categoría (`bolso-happy-azul1`). Es la URL de la ficha (`/product/<id>`): no cambiar ids existentes, rompería enlaces compartidos.
 - `price`: en euros, **dato interno**. Los precios son *bajo consulta*: no mostrarlos nunca en la web (ni tarjetas, ni ficha, ni metadatos/JSON-LD).
 

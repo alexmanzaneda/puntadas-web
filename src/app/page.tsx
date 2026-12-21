@@ -4,10 +4,9 @@ import About from '@/components/home/About';
 import CategoryList from '@/components/home/CategoryList';
 import ContactCard from '@/components/home/ContactCard';
 import Hero from '@/components/home/Hero';
-import NewArrivals from '@/components/home/NewArrivals';
 import OrderSteps from '@/components/home/OrderSteps';
 import PersonalizePreview from '@/components/home/PersonalizePreview';
-import { getFeaturedProducts } from '@/lib/catalog';
+import { getHeroProducts } from '@/lib/catalog';
 
 // Título y descripción de la home: los de layout.tsx
 export const metadata: Metadata = {
@@ -15,15 +14,14 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  // Novedades: las piezas marcadas como destacadas (ver src/lib/catalog.ts)
-  const newArrivals = await getFeaturedProducts();
+  // Carrusel de la portada: las destacadas primero y después piezas de cada categoría (ver src/lib/catalog.ts).
+  // Sustituye a la antigua sección de Novedades: no repetir las mismas piezas dos veces seguidas.
+  const heroProducts = await getHeroProducts();
 
   return (
     <>
       <main>
-        {/* La primera novedad protagoniza la portada; las demás, en Novedades */}
-        <Hero product={newArrivals[0]} />
-        <NewArrivals products={newArrivals.slice(1)} />
+        <Hero products={heroProducts} />
         <CategoryList />
         <PersonalizePreview />
         <OrderSteps />

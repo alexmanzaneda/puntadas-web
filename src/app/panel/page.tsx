@@ -15,7 +15,7 @@ function statusLine(product: PanelProductRow, categoryLabel: string): string {
   const parts = [categoryLabel];
   if (!product.in_stock) parts.push('Agotada');
   if (!product.is_visible) parts.push('No se ve en la web');
-  if (product.is_featured) parts.push('En Novedades');
+  if (product.is_featured) parts.push('De las primeras en la portada');
   return parts.join(' · ');
 }
 

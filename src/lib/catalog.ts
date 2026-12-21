@@ -13,7 +13,7 @@ import type { ProductCategory, ProductType, PublicProduct } from '@/types';
 // Cuando Supabase esté activo en producción y estable, se borra la rama local y products.ts.
 const SOURCE = process.env.CATALOG_SOURCE === 'supabase' ? 'supabase' : 'local';
 
-// La home enseña cinco novedades: una en la portada y cuatro en la fila de Novedades
+// Destacadas: las cinco últimas marcadas abren el carrusel de la portada (ver getHeroProducts)
 const FEATURED_LIMIT = 5;
 
 // ---------------------------------------------------------------------------
@@ -129,3 +129,28 @@ export const getProductById = cache((id: string): Promise<PublicProduct | null> 
 export const getFeaturedProducts = cache(
   async (): Promise<PublicProduct[]> => (await source.featured()).slice(0, FEATURED_LIMIT)
 );
+
+// Piezas del carrusel de la portada: primero las destacadas, en su orden, y después se completa
+// hasta `limit` tomando una pieza de cada categoría por turnos, para que se vea de todo.
+export const getHeroProducts = cache(async (limit = 10): Promise<PublicProduct[]> => {
+  const [featured, all] = await Promise.all([getFeaturedProducts(), getProducts()]);
+  const picked = featured.filter((p) => p.images.length > 0);
+  const taken = new Set(picked.map((p) => p.id));
+
+  // Resto del catálogo agrupado por categoría, conservando su orden
+  const queues = new Map<string, PublicProduct[]>();
+  for (const product of all) {
+    if (taken.has(product.id) || product.images.length === 0) continue;
+    const queue = queues.get(product.category) ?? [];
+    queue.push(product);
+    queues.set(product.category, queue);
+  }
+
+  while (picked.length < limit && [...queues.values()].some((q) => q.length > 0)) {
+    for (const queue of queues.values()) {
+      const next = queue.shift();
+      if (next && picked.length < limit) picked.push(next);
+    }
+  }
+  return picked;
+});
