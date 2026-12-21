@@ -13,8 +13,9 @@ import type { ProductCategory, ProductType, PublicProduct } from '@/types';
 // Cuando Supabase esté activo en producción y estable, se borra la rama local y products.ts.
 const SOURCE = process.env.CATALOG_SOURCE === 'supabase' ? 'supabase' : 'local';
 
-// Destacadas: las cinco últimas marcadas abren el carrusel de la portada (ver getHeroProducts)
-const FEATURED_LIMIT = 5;
+// Destacadas: hasta diez abren la espiral de la portada, las piezas más nuevas primero (por fecha de
+// creación, no de cuando se marcan). Con diez marcadas, la espiral entera es a mano (ver getHeroProducts)
+const FEATURED_LIMIT = 10;
 
 // ---------------------------------------------------------------------------
 // Local (src/data/products.ts)

@@ -388,7 +388,7 @@ export default function ProductForm({
         />
         <YesNo
           label="¿Sale de las primeras en la portada?"
-          hint="Las 5 últimas piezas que marques salen las primeras al entrar en la web."
+          hint="Salen las primeras al entrar en la web. Si marcas más de 10, solo salen las 10 más nuevas."
           value={isFeatured}
           onChange={setIsFeatured}
           yes="Sí"

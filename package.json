@@ -18,7 +18,6 @@
     "@supabase/supabase-js": "^2.119.2",
     "@vercel/analytics": "^2.0.1",
     "next": "^15.5.28",
-    "ogl": "^1.0.11",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
