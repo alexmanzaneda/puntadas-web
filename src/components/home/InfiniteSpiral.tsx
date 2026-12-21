@@ -11,8 +11,9 @@
 // - `flip`: la espiral sube hacia la derecha en vez de bajar. `radiusRatio`: tope del radio
 //   respecto al ancho (en el original, fijo en 0,36).
 // - next/image y Link de Next en vez de <img> y <a>.
-// - El arrastre es solo con ratón: con el dedo, el gesto vertical es para bajar por la página.
-//   La pausa al pasar por encima, también solo con ratón (un toque no la deja pausada).
+// - Con ratón se arrastra en vertical, como en el original. Con el dedo, el gesto vertical es para
+//   bajar por la página (y la espiral gira con el scroll) y el horizontal la hace avanzar o retroceder
+//   (`touch-action: pan-y`). La pausa al pasar por encima, solo con ratón (un toque no la deja pausada).
 // - Con movimiento reducido no gira sola ni con el scroll (sí se puede arrastrar).
 // - Invisible hasta el primer fotograma (si no, se verían todas las fotos amontonadas en el
 //   centro) y después entra con un fundido. Fuera de pantalla no calcula nada.
@@ -99,6 +100,8 @@ export default function InfiniteSpiral({
   const draggingRef = useRef(false);
   const lastPointerYRef = useRef(0);
   const startPointerYRef = useRef(0);
+  // Gesto con el dedo: empieza a arrastrar solo cuando se mueve sobre todo en horizontal
+  const touchRef = useRef<{ startX: number; startY: number; lastX: number; active: boolean } | null>(null);
   const dragMovedRef = useRef(false);
   const [ready, setReady] = useState(false);
 
@@ -234,6 +237,7 @@ export default function InfiniteSpiral({
   ]);
 
   const stopDragging = (event: ReactPointerEvent<HTMLDivElement>) => {
+    touchRef.current = null;
     if (!draggingRef.current) return;
     draggingRef.current = false;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -245,6 +249,8 @@ export default function InfiniteSpiral({
   const rootStyle: CSSProperties = {
     perspective: `${perspective}px`,
     cursor: dragEnabled ? 'grab' : undefined,
+    // El navegador se queda el desplazamiento vertical; el horizontal llega a la espiral
+    touchAction: dragEnabled ? 'pan-y' : undefined,
   };
 
   return (
@@ -261,7 +267,18 @@ export default function InfiniteSpiral({
         if (event.pointerType === 'mouse') hoveredRef.current = false;
       }}
       onPointerDown={(event) => {
-        if (!dragEnabled || event.pointerType !== 'mouse' || event.button !== 0) return;
+        if (!dragEnabled) return;
+        if (event.pointerType !== 'mouse') {
+          touchRef.current = {
+            startX: event.clientX,
+            startY: event.clientY,
+            lastX: event.clientX,
+            active: false,
+          };
+          dragMovedRef.current = false;
+          return;
+        }
+        if (event.button !== 0) return;
         draggingRef.current = true;
         dragMovedRef.current = false;
         lastPointerYRef.current = event.clientY;
@@ -269,6 +286,25 @@ export default function InfiniteSpiral({
         targetProgressRef.current = progressRef.current;
       }}
       onPointerMove={(event) => {
+        const touch = touchRef.current;
+        if (touch) {
+          // Se activa al pasar de 8 px y solo si el gesto es más horizontal que vertical
+          if (!touch.active) {
+            const dx = event.clientX - touch.startX;
+            const dy = event.clientY - touch.startY;
+            if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+            touch.active = true;
+            touch.lastX = event.clientX;
+            draggingRef.current = true;
+            dragMovedRef.current = true;
+            targetProgressRef.current = progressRef.current;
+            return;
+          }
+          // Deslizar hacia la izquierda trae al frente la pieza de la derecha, y al revés
+          targetProgressRef.current -= (event.clientX - touch.lastX) / Math.max(verticalSpacing * 1.5, 1);
+          touch.lastX = event.clientX;
+          return;
+        }
         if (!draggingRef.current) return;
         const pointerDelta = event.clientY - lastPointerYRef.current;
         lastPointerYRef.current = event.clientY;
