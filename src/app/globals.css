@@ -255,9 +255,14 @@
     animation: grid-in 500ms var(--ease-out) backwards;
     animation-delay: var(--delay, 0ms);
   }
+  /* Visor de fotos a pantalla completa (shop/PhotoViewer.tsx): aparece con un fundido corto */
+  .viewer-enter {
+    animation: settle 250ms var(--ease-out) backwards;
+  }
   @media (prefers-reduced-motion: reduce) {
     .photo-enter,
-    .info-enter {
+    .info-enter,
+    .viewer-enter {
       animation: none;
     }
   }

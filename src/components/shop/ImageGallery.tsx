@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import PhotoViewer from './PhotoViewer';
 
 interface ImageGalleryProps {
   images: string[];
@@ -11,7 +12,8 @@ interface ImageGalleryProps {
 // Galería de la ficha: en móvil y tablet en vertical, carrusel con deslizamiento y contador; con la composición
 // en dos columnas (`split:`, tablet en horizontal y escritorio), rejilla de dos columnas.
 // Las dos versiones están en el HTML y solo se ve una: en el tamaño en que está oculta, su `sizes` dice 1px
-// para que el navegador no descargue (ni precargue) la foto grande que no se va a ver. Las consultas de `sizes`
+// para que el navegador no descargue (ni precargue) la foto grande que no se va a ver.
+// Al tocar una foto se abre a pantalla completa (PhotoViewer). Las consultas de `sizes`
 // repiten la de la pantalla `split` de tailwind.config.ts: escritorio (desde 1280 px), tablet en horizontal
 // y el resto (móvil y tablet en vertical).
 const splitSizes = (desktop: string, tabletLandscape: string, otherwise: string) =>
@@ -20,6 +22,37 @@ const splitSizes = (desktop: string, tabletLandscape: string, otherwise: string)
 export default function ImageGallery({ images, alt }: ImageGalleryProps) {
   const [current, setCurrent] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
+
+  // Foto abierta a pantalla completa (null: visor cerrado)
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+
+  // El visor ocupa una entrada del historial (misma URL), para que el botón Atrás del móvil lo cierre en
+  // lugar de salir de la ficha. Al volver atrás, se cierra.
+  useEffect(() => {
+    const handlePopState = () => {
+      if (!window.history.state?.photoViewer) setViewerIndex(null);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Última foto vista en el visor: al cerrarlo (con la ×, Escape o Atrás), el carrusel del móvil se queda en ella
+  const lastViewedRef = useRef(0);
+  useEffect(() => {
+    const track = trackRef.current;
+    if (viewerIndex === null && track) track.scrollLeft = lastViewedRef.current * track.clientWidth;
+  }, [viewerIndex]);
+
+  const openViewer = (index: number) => {
+    lastViewedRef.current = index;
+    window.history.pushState({ ...window.history.state, photoViewer: true }, '');
+    setViewerIndex(index);
+  };
+
+  const closeViewer = () => {
+    if (window.history.state?.photoViewer) window.history.back();
+    else setViewerIndex(null);
+  };
 
   // La foto activa es la que ocupa más carril al deslizar
   const handleScroll = () => {
@@ -53,6 +86,12 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
                   className="object-cover"
                 />
               </div>
+              <button
+                type="button"
+                onClick={() => openViewer(index)}
+                aria-label={`Ver la foto ${index + 1} a pantalla completa`}
+                className="absolute inset-0 [-webkit-tap-highlight-color:transparent]"
+              />
             </div>
           ))}
         </div>
@@ -88,6 +127,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
                   className="img-zoom object-contain"
                 />
               </div>
+              <ViewerButton index={index} onOpen={openViewer} />
             </div>
           ) : (
             <div
@@ -106,10 +146,33 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
                   className="img-zoom object-contain xl:object-cover"
                 />
               </div>
+              <ViewerButton index={index} onOpen={openViewer} />
             </div>
           );
         })}
       </div>
+
+      {viewerIndex !== null && (
+        <PhotoViewer
+          images={images}
+          alt={alt}
+          initialIndex={viewerIndex}
+          onIndexChange={(index) => (lastViewedRef.current = index)}
+          onClose={closeViewer}
+        />
+      )}
     </div>
+  );
+}
+
+// Capa sobre cada foto de la rejilla que la abre a pantalla completa
+function ViewerButton({ index, onOpen }: { index: number; onOpen: (index: number) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(index)}
+      aria-label={`Ver la foto ${index + 1} a pantalla completa`}
+      className="absolute inset-0 cursor-zoom-in focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ink"
+    />
   );
 }
