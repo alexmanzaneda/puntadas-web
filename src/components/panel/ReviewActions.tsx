@@ -17,14 +17,12 @@ export default function ReviewActions({ id, status }: { id: string; status: Revi
       if (!result.ok) setError(result.error ?? null);
     });
 
-  const isInvite = status === 'invited';
-
   return (
     <div className="mt-5">
       {confirming ? (
         <div role="group" aria-label="Confirmar borrado">
           <p className="text-body">
-            {isInvite ? 'El enlace dejará de funcionar.' : 'Se borrarán el texto y la foto. No se puede recuperar.'}
+            Se borrarán el texto y la foto. No se puede recuperar.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" disabled={isSaving} onClick={() => run(() => deleteReview(id))} className="panel-btn">
@@ -59,18 +57,16 @@ export default function ReviewActions({ id, status }: { id: string; status: Revi
           )}
           {status !== 'pending' && (
             <div className="flex flex-wrap gap-x-8">
-              {!isInvite && (
-                <button
-                  type="button"
-                  disabled={isSaving}
-                  onClick={() => run(() => setReviewStatus(id, 'pending'))}
-                  className="min-h-11 text-body underline"
-                >
-                  Volver a revisarla
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => run(() => setReviewStatus(id, 'pending'))}
+                className="min-h-11 text-body underline"
+              >
+                Volver a revisarla
+              </button>
               <button type="button" onClick={() => setConfirming(true)} className="min-h-11 text-body underline">
-                {isInvite ? 'Borrar el enlace' : 'Borrar para siempre'}
+                Borrar para siempre
               </button>
             </div>
           )}

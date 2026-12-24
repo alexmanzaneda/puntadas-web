@@ -11,7 +11,7 @@ import { INSTAGRAM_URL } from '@/lib/constants';
 import { capitalizeName, REVIEW_MAX_LENGTH, REVIEW_NAME_MAX_LENGTH, REVIEW_PHOTOS_BUCKET } from '@/lib/reviews';
 import { createPublicBrowserSupabase } from '@/lib/supabase-browser';
 
-type Field = 'name' | 'initial' | 'body' | 'rating' | 'photo' | 'consent';
+type Field = 'name' | 'surname' | 'body' | 'rating' | 'photo' | 'consent';
 type Errors = Partial<Record<Field, string>>;
 
 interface Photo {
@@ -70,7 +70,7 @@ function StarPicker({
   );
 }
 
-// Formulario del cliente: nombre, texto, estrellas, foto, permiso y enviar.
+// Formulario del cliente: nombre y apellido, texto, estrellas, foto, permiso y enviar.
 // Usa los campos grandes del panel (.panel-*): se rellena casi siempre con el pulgar.
 export default function ReviewForm({
   token,
@@ -82,7 +82,7 @@ export default function ReviewForm({
   const fileInput = useRef<HTMLInputElement>(null);
   const thanksTitle = useRef<HTMLHeadingElement>(null);
   const [name, setName] = useState('');
-  const [initial, setInitial] = useState('');
+  const [surname, setSurname] = useState('');
   const [body, setBody] = useState('');
   const [rating, setRating] = useState(0);
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -139,12 +139,12 @@ export default function ReviewForm({
     setSendError(null);
     const found: Errors = {};
     if (!name.trim()) found.name = 'Escribe tu nombre.';
-    if (!initial) found.initial = 'Falta la inicial.';
+    if (!/\p{L}/u.test(surname)) found.surname = 'Escribe tu apellido.';
     if (!body.trim()) found.body = 'Cuéntanos algo, aunque sea una frase.';
     if (!rating) found.rating = 'Elige de 1 a 5 estrellas.';
     if (!consent) found.consent = 'Necesitamos tu permiso para poder publicarla.';
     setErrors(found);
-    const first = (['name', 'initial', 'body', 'rating', 'consent'] as Field[]).find((field) => found[field]);
+    const first = (['name', 'surname', 'body', 'rating', 'consent'] as Field[]).find((field) => found[field]);
     if (first) {
       document.getElementById(first)?.focus();
       return;
@@ -160,7 +160,7 @@ export default function ReviewForm({
         setSendError('No se ha podido subir la foto. Vuelve a intentarlo o envía la reseña sin ella.');
         return;
       }
-      const result = await submitReview({ token, name, initial, body, rating, photoPath, consent });
+      const result = await submitReview({ token, name, surname, body, rating, photoPath, consent });
       if (result.ok) setSent(true);
       else setSendError(result.error);
     } catch (err) {
@@ -206,10 +206,10 @@ export default function ReviewForm({
         className="mt-10 space-y-10 [&_input]:scroll-mt-44 [&_textarea]:scroll-mt-44"
       >
         <div>
-          <div className="grid grid-cols-[1fr_7rem] gap-x-3">
+          <div className="grid grid-cols-2 gap-x-3">
             <div>
               <label htmlFor="name" className="panel-label">
-                Tu nombre
+                Nombre
               </label>
               <input
                 id="name"
@@ -228,32 +228,31 @@ export default function ReviewForm({
               />
             </div>
             <div>
-              <label htmlFor="initial" className="panel-label">
-                <span aria-hidden="true">Inicial</span>
-                <span className="sr-only">Inicial de tu apellido</span>
+              <label htmlFor="surname" className="panel-label">
+                Apellido
               </label>
               <input
-                id="initial"
+                id="surname"
                 type="text"
-                autoComplete="off"
-                autoCapitalize="characters"
-                value={initial}
-                aria-invalid={!!errors.initial}
-                aria-describedby={errors.initial ? 'name-hint initial-error' : 'name-hint'}
+                autoComplete="family-name"
+                autoCapitalize="words"
+                maxLength={REVIEW_NAME_MAX_LENGTH}
+                value={surname}
+                aria-invalid={!!errors.surname}
+                aria-describedby={errors.surname ? 'name-hint surname-error' : 'name-hint'}
                 onChange={(e) => {
-                  // Solo una letra: si escriben el apellido entero, nos quedamos con la primera
-                  setInitial((e.target.value.match(/\p{L}/u)?.[0] ?? '').toLocaleUpperCase('es'));
-                  clearError('initial');
+                  setSurname(e.target.value);
+                  clearError('surname');
                 }}
-                className="panel-field mt-3 text-center"
+                className="panel-field mt-3"
               />
             </div>
           </div>
           <p id="name-hint" className="panel-hint mt-2">
-            Solo la inicial del apellido. Saldrá así: Marta G.
+            En la web saldrá así: Marta&nbsp;G.
           </p>
           <FieldError id="name-error">{errors.name}</FieldError>
-          <FieldError id="initial-error">{errors.initial}</FieldError>
+          <FieldError id="surname-error">{errors.surname}</FieldError>
         </div>
 
         <div>
@@ -354,7 +353,7 @@ export default function ReviewForm({
               )}
             </span>
             <span className="text-body">
-              Doy permiso a Puntadas para publicar en su web esta reseña, con mi nombre, mi inicial y la foto si la añado.
+              Doy permiso a Puntadas para publicar en su web esta reseña, con mi nombre, la inicial de mi apellido y la foto si la añado.
             </span>
           </label>
           <p id="consent-hint" className="panel-hint mt-2">

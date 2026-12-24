@@ -6,39 +6,48 @@ import { requireAdmin } from '@/lib/panel';
 import { REVIEW_PHOTOS_BUCKET } from '@/lib/reviews';
 
 const RETRY = 'No se ha podido guardar. Inténtalo otra vez en un momento.';
+const RETRY_DELETE = 'No se ha podido borrar. Inténtalo otra vez en un momento.';
 
 type Result = { ok: true } | { ok: false; error: string };
 
-// Crea el enlace de un solo uso para un cliente
-export async function createInvite(
-  customerName: string
-): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
+// Enlace nuevo para todos: el anterior deja de funcionar al momento
+export async function changeReviewLink(): Promise<Result> {
   const { supabase } = await requireAdmin();
-  const customer = customerName?.trim() ?? '';
-  if (!customer) return { ok: false, error: 'Escribe para quién es.' };
-  if (customer.length > 80) return { ok: false, error: 'El nombre es demasiado largo (máximo 80 letras).' };
+  const { data: link } = await supabase.from('review_link').select('token').maybeSingle<{ token: string }>();
 
-  const token = randomBytes(12).toString('hex'); // imposible de adivinar
-  const { error } = await supabase.from('reviews').insert({ token, customer_label: customer });
-  if (error) {
-    console.error('Crear enlace de reseña:', error);
+  const token = randomBytes(8).toString('hex'); // imposible de adivinar
+  const { data, error } = await supabase.from('review_link').update({ token }).eq('id', true).select('id');
+  if (error || !data?.length) {
+    console.error('Cambiar el enlace de reseñas:', error ?? 'no existe');
     return { ok: false, error: RETRY };
   }
+
+  // Limpieza: fotos subidas con el enlace anterior que no son de ninguna reseña (spam o envíos a medias)
+  if (link) {
+    const bucket = supabase.storage.from(REVIEW_PHOTOS_BUCKET);
+    const [{ data: files }, { data: used, error: usedError }] = await Promise.all([
+      bucket.list(link.token, { limit: 1000 }),
+      supabase.from('reviews').select('photo_path').not('photo_path', 'is', null),
+    ]);
+    const keep = new Set((used ?? []).map((review) => review.photo_path as string));
+    const orphans = (files ?? []).map((file) => `${link.token}/${file.name}`).filter((path) => !keep.has(path));
+    // Si no se sabe qué fotos se usan, no se borra ninguna
+    if (!usedError && orphans.length > 0) {
+      const { error: removeError } = await bucket.remove(orphans);
+      if (removeError) console.error('Borrar fotos sueltas de reseñas:', removeError);
+    }
+  }
+
   revalidatePath('/panel/resenas');
-  return { ok: true, token };
+  return { ok: true };
 }
 
-// Aprobar, rechazar o devolver a «Por revisar». Los enlaces sin contestar no cambian de estado
+// Aprobar, rechazar o devolver a «Por revisar»
 export async function setReviewStatus(id: string, status: 'pending' | 'approved' | 'rejected'): Promise<Result> {
   const { supabase } = await requireAdmin();
   if (!['pending', 'approved', 'rejected'].includes(status)) return { ok: false, error: RETRY };
 
-  const { data, error } = await supabase
-    .from('reviews')
-    .update({ status })
-    .eq('id', id)
-    .neq('status', 'invited')
-    .select('id');
+  const { data, error } = await supabase.from('reviews').update({ status }).eq('id', id).select('id');
   if (error || !data?.length) {
     console.error('Cambiar estado de reseña:', error ?? 'no existe');
     return { ok: false, error: RETRY };
@@ -47,30 +56,29 @@ export async function setReviewStatus(id: string, status: 'pending' | 'approved'
   return { ok: true };
 }
 
-// Borra la reseña y sus fotos. También sirve para anular un enlace sin contestar
+// Borra la reseña y su foto
 export async function deleteReview(id: string): Promise<Result> {
   const { supabase } = await requireAdmin();
   const { data: review, error: readError } = await supabase
     .from('reviews')
-    .select('token')
+    .select('photo_path')
     .eq('id', id)
-    .maybeSingle<{ token: string }>();
-  if (readError || !review) return { ok: false, error: RETRY };
+    .maybeSingle<{ photo_path: string | null }>();
+  if (readError || !review) return { ok: false, error: RETRY_DELETE };
 
-  // Primero las fotos: si fallan, la reseña sigue en el panel y se puede volver a intentar
-  const bucket = supabase.storage.from(REVIEW_PHOTOS_BUCKET);
-  const { data: files, error: listError } = await bucket.list(review.token);
-  const paths = (files ?? []).map((file) => `${review.token}/${file.name}`);
-  const { error: removeError } = paths.length > 0 ? await bucket.remove(paths) : { error: null };
-  if (listError || removeError) {
-    console.error('Borrar fotos de reseña:', listError ?? removeError);
-    return { ok: false, error: 'No se ha podido borrar. Inténtalo otra vez en un momento.' };
+  // Primero la foto: si falla, la reseña sigue en el panel y se puede volver a intentar
+  if (review.photo_path) {
+    const { error } = await supabase.storage.from(REVIEW_PHOTOS_BUCKET).remove([review.photo_path]);
+    if (error) {
+      console.error('Borrar foto de reseña:', error);
+      return { ok: false, error: RETRY_DELETE };
+    }
   }
 
   const { error } = await supabase.from('reviews').delete().eq('id', id);
   if (error) {
     console.error('Borrar reseña:', error);
-    return { ok: false, error: 'No se ha podido borrar. Inténtalo otra vez en un momento.' };
+    return { ok: false, error: RETRY_DELETE };
   }
   revalidatePath('/panel', 'layout');
   return { ok: true };

@@ -2,48 +2,63 @@
 -- Puntadas BCN · Reseñas de clientes
 -- Ejecutar en: Supabase → SQL Editor (después de la 005)
 -- =============================================================================
--- Cada fila es un enlace (/opinion/<token>) que se manda a un cliente y sirve para una sola reseña:
---   invited   enlace creado, el cliente todavía no ha escrito
---   pending   reseña recibida, por revisar en el panel
---   approved  aprobada (se podrá enseñar en la web)
---   rejected  rechazada (spam, insultos…)
--- La reseña es de la marca, no de una pieza: muchos encargos son packs o versiones que no están en el catálogo.
--- El público no lee ni escribe la tabla: solo puede usar las dos funciones de abajo, y con un token válido.
+-- Hay un solo enlace (/opinion/<token>) que la propietaria manda a todos sus clientes. Las reseñas son de la
+-- marca, no de una pieza, y llegan al panel para revisarlas antes de enseñarlas en la web.
+--   review_link    el enlace actual. Al cambiarlo desde el panel, el anterior deja de funcionar.
+--   reviews        las reseñas recibidas: pending (por revisar), approved, rejected.
+--   review-photos  sus fotos, en un bucket privado.
+-- El público no lee ni escribe las tablas: solo puede usar las funciones de abajo, y con el enlace actual.
 -- Solo añade cosas nuevas: es compatible con el código desplegado.
 -- =============================================================================
 
-create table public.reviews (
-  id             uuid primary key default gen_random_uuid(),
-  token          text not null unique check (token ~ '^[0-9a-f]{24}$'),
-  customer_label text not null check (length(trim(customer_label)) between 1 and 80),  -- interno: a quién se mandó
-  status         text not null default 'invited' check (status in ('invited', 'pending', 'approved', 'rejected')),
-  -- Lo que escribe el cliente
-  author_name    text check (length(author_name) between 1 and 50),   -- ya con la inicial: «Marta G.»
-  body           text check (length(body) between 1 and 600),
-  rating         smallint check (rating between 1 and 5),
-  photo_path     text,                                                -- archivo del bucket review-photos
-  consent_at     timestamptz,                                         -- cuándo dio permiso para publicarla
-  submitted_at   timestamptz,
-  created_at     timestamptz not null default now(),
-  -- Una reseña recibida siempre está completa y con permiso
-  check (
-    status = 'invited'
-    or (author_name is not null and body is not null and rating is not null
-        and consent_at is not null and submitted_at is not null)
-  )
+-- -----------------------------------------------------------------------------
+-- Tablas
+-- -----------------------------------------------------------------------------
+create table public.review_link (
+  id         boolean primary key default true check (id),   -- una sola fila
+  token      text not null check (token ~ '^[0-9a-f]{16}$'),
+  updated_at timestamptz not null default now()
 );
 
-comment on table public.reviews is 'Reseñas de clientes. Solo administradores; el cliente escribe la suya con submit_review().';
+comment on table public.review_link is 'Enlace único para dejar reseñas (/opinion/<token>). Solo administradores.';
 
-create index reviews_status_idx on public.reviews (status, submitted_at desc);
+create trigger review_link_set_updated_at
+  before update on public.review_link
+  for each row execute function public.set_updated_at();
 
-alter table public.reviews enable row level security;
+-- Primer enlace, al azar
+insert into public.review_link (token)
+values (right(replace(gen_random_uuid()::text, '-', ''), 16));
 
--- El panel crea enlaces, cambia el estado y borra. Lo que escribió el cliente no se puede editar.
-revoke all on public.reviews from anon, authenticated;
+create table public.reviews (
+  id           uuid primary key default gen_random_uuid(),
+  status       text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  author_name  text not null check (length(author_name) between 1 and 50),   -- lo que se publica: «Marta G.»
+  full_name    text not null check (length(full_name) between 1 and 100),    -- interno: para saber qué cliente es
+  body         text not null check (length(body) between 1 and 600),
+  rating       smallint not null check (rating between 1 and 5),
+  photo_path   text unique,                                                  -- archivo del bucket review-photos
+  consent_at   timestamptz not null,                                         -- cuándo dio permiso para publicarla
+  submitted_at timestamptz not null default now()
+);
+
+comment on table public.reviews is 'Reseñas de clientes. Solo administradores; se crean con submit_review(). full_name no se publica nunca.';
+
+create index reviews_submitted_idx on public.reviews (submitted_at desc);
+
+alter table public.review_link enable row level security;
+alter table public.reviews     enable row level security;
+
+-- El panel cambia el enlace y el estado, y borra. Lo que escribió el cliente no se puede editar.
+revoke all on public.review_link, public.reviews from anon, authenticated;
+grant select on public.review_link to authenticated;
+grant update (token) on public.review_link to authenticated;
 grant select, delete on public.reviews to authenticated;
-grant insert (token, customer_label) on public.reviews to authenticated;
 grant update (status) on public.reviews to authenticated;
+
+create policy "review_link: solo admin"
+  on public.review_link for all to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));
 
 create policy "reviews: solo admin"
   on public.reviews for all to authenticated
@@ -51,84 +66,82 @@ create policy "reviews: solo admin"
 
 
 -- -----------------------------------------------------------------------------
--- Página del cliente: estado del enlace. true = se puede escribir; false = ya se usó; null = no existe
--- security definer: el cliente no tiene permisos sobre la tabla.
+-- Página del cliente. security definer: el cliente no tiene permisos sobre las tablas.
 -- -----------------------------------------------------------------------------
-create or replace function public.is_review_invite_open(p_token text)
+-- ¿Es el enlace actual?
+create or replace function public.is_review_link(p_token text)
 returns boolean
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select status = 'invited' from public.reviews where token = p_token;
+  select exists (select 1 from public.review_link where token = p_token);
 $$;
 
-revoke execute on function public.is_review_invite_open(text) from public;
-grant execute on function public.is_review_invite_open(text) to anon, authenticated;
+revoke execute on function public.is_review_link(text) from public;
+grant execute on function public.is_review_link(text) to anon, authenticated;
 
-
--- -----------------------------------------------------------------------------
--- Página del cliente: enviar la reseña. Devuelve false si el enlace no existe o ya se usó.
--- -----------------------------------------------------------------------------
+-- Guarda una reseña por revisar. Devuelve:
+--   ok     guardada
+--   link   el enlace no existe o se ha cambiado
+--   limit  ya han llegado 20 en las últimas 24 horas (freno contra el spam)
 create or replace function public.submit_review(
   p_token       text,
   p_author_name text,
+  p_full_name   text,
   p_body        text,
   p_rating      integer,
   p_photo_path  text,
   p_consent     boolean
 )
-returns boolean
+returns text
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
+  if not public.is_review_link(p_token) then
+    return 'link';
+  end if;
+
   if p_consent is not true then
     raise exception 'Falta el permiso para publicar la reseña';
   end if;
 
-  -- La foto tiene que haberse subido con este mismo enlace
-  if p_photo_path is not null and not exists (
-    select 1 from storage.objects o
-     where o.bucket_id = 'review-photos'
-       and o.name = p_photo_path
-       and split_part(o.name, '/', 1) = p_token
-  ) then
-    raise exception 'La foto no corresponde a este enlace';
+  if (select count(*) from public.reviews where submitted_at > now() - interval '24 hours') >= 20 then
+    return 'limit';
   end if;
 
-  update public.reviews
-     set author_name  = trim(p_author_name),
-         body         = trim(p_body),
-         rating       = p_rating,
-         photo_path   = p_photo_path,
-         consent_at   = now(),
-         submitted_at = now(),
-         status       = 'pending'
-   where token = p_token and status = 'invited';
+  if p_photo_path is not null and not exists (
+    select 1 from storage.objects where bucket_id = 'review-photos' and name = p_photo_path
+  ) then
+    raise exception 'La foto no existe';
+  end if;
 
-  return found;
+  insert into public.reviews (author_name, full_name, body, rating, photo_path, consent_at)
+  values (trim(p_author_name), trim(p_full_name), trim(p_body), p_rating, p_photo_path, now());
+
+  return 'ok';
 end;
 $$;
 
-revoke execute on function public.submit_review(text, text, text, integer, text, boolean) from public;
-grant execute on function public.submit_review(text, text, text, integer, text, boolean) to anon, authenticated;
+revoke execute on function public.submit_review(text, text, text, text, integer, text, boolean) from public;
+grant execute on function public.submit_review(text, text, text, text, integer, text, boolean) to anon, authenticated;
 
 
 -- -----------------------------------------------------------------------------
 -- Fotos de las reseñas: bucket PRIVADO (una foto sin revisar no puede tener dirección pública).
--- El panel las enseña con enlaces firmados que caducan.
+-- El panel las enseña con enlaces firmados que caducan. 2 MB: la página las reduce antes de subirlas.
 -- -----------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('review-photos', 'review-photos', false, 5 * 1024 * 1024, array['image/webp', 'image/jpeg'])
+values ('review-photos', 'review-photos', false, 2 * 1024 * 1024, array['image/webp', 'image/jpeg'])
 on conflict (id) do update
   set public             = excluded.public,
       file_size_limit    = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
--- Ruta: <token>/<nombre>.webp. Solo con un enlace sin usar y como mucho 5 archivos por enlace (reintentos).
+-- Ruta: <token>/<nombre>.webp. Solo con el enlace actual y como mucho 30 fotos cada 24 horas.
 create or replace function public.can_upload_review_photo(p_path text)
 returns boolean
 language sql
@@ -136,16 +149,12 @@ stable
 security definer
 set search_path = ''
 as $$
-  select p_path ~ '^[0-9a-f]{24}/[A-Za-z0-9-]+\.(webp|jpg)$'
-     and exists (
-       select 1 from public.reviews r
-        where r.token = split_part(p_path, '/', 1) and r.status = 'invited'
-     )
+  select p_path ~ '^[0-9a-f]{16}/[A-Za-z0-9-]+\.(webp|jpg)$'
+     and public.is_review_link(split_part(p_path, '/', 1))
      and (
-       select count(*) from storage.objects o
-        where o.bucket_id = 'review-photos'
-          and split_part(o.name, '/', 1) = split_part(p_path, '/', 1)
-     ) < 5;
+       select count(*) from storage.objects
+        where bucket_id = 'review-photos' and created_at > now() - interval '24 hours'
+     ) < 30;
 $$;
 
 revoke execute on function public.can_upload_review_photo(text) from public;

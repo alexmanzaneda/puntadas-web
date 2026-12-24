@@ -3,29 +3,29 @@
 export const REVIEW_PHOTOS_BUCKET = 'review-photos'; // privado: el panel lo lee con enlaces firmados
 export const REVIEW_MAX_LENGTH = 600; // igual que el check de la tabla reviews
 export const REVIEW_NAME_MAX_LENGTH = 40;
-export const REVIEW_TOKEN = /^[0-9a-f]{24}$/;
+export const REVIEW_TOKEN = /^[0-9a-f]{16}$/;
 
-export type ReviewStatus = 'invited' | 'pending' | 'approved' | 'rejected';
+export type ReviewStatus = 'pending' | 'approved' | 'rejected';
 
 export interface PanelReview {
   id: string;
-  token: string;
-  customer_label: string;
   status: ReviewStatus;
-  author_name: string | null;
-  body: string | null;
-  rating: number | null;
+  author_name: string;
+  full_name: string; // solo para el panel, no se publica
+  body: string;
+  rating: number;
   photo_path: string | null;
-  submitted_at: string | null;
-  created_at: string;
+  submitted_at: string;
 }
 
+// Sin espacios de más y con la primera letra en mayúscula
 export function capitalizeName(name: string): string {
   const clean = name.trim().replace(/\s+/g, ' ');
   return `${clean.charAt(0).toLocaleUpperCase('es')}${clean.slice(1)}`;
 }
 
-// Nombre como se publica: «marta», «g» → «Marta G.»
-export function publicName(name: string, initial: string): string {
-  return `${capitalizeName(name)} ${initial.trim().toLocaleUpperCase('es')}.`;
+// Nombre como se publica: «marta», «garcía» → «Marta G.»
+export function publicName(name: string, surname: string): string {
+  const initial = surname.match(/\p{L}/u)?.[0] ?? '';
+  return `${capitalizeName(name)} ${initial.toLocaleUpperCase('es')}.`;
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import PanelTabs from '@/components/panel/PanelTabs';
 import ReviewActions from '@/components/panel/ReviewActions';
-import ShareInvite from '@/components/panel/ShareInvite';
+import { ChangeReviewLink, ShareReviewLink } from '@/components/panel/ReviewLink';
 import Stars from '@/components/reviews/Stars';
 import { requireAdmin } from '@/lib/panel';
 import { REVIEW_PHOTOS_BUCKET, type PanelReview, type ReviewStatus } from '@/lib/reviews';
@@ -10,7 +10,6 @@ const VIEWS: { slug: string; status: ReviewStatus; label: string; empty: string 
   { slug: 'revisar', status: 'pending', label: 'Por revisar', empty: 'No hay ninguna reseña por revisar.' },
   { slug: 'aprobadas', status: 'approved', label: 'Aprobadas', empty: 'Todavía no has aprobado ninguna.' },
   { slug: 'rechazadas', status: 'rejected', label: 'Rechazadas', empty: 'No has rechazado ninguna.' },
-  { slug: 'sin-contestar', status: 'invited', label: 'Sin contestar', empty: 'No hay enlaces pendientes de contestar.' },
 ];
 
 const dateFormat = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
@@ -24,13 +23,15 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
   const { ver } = await searchParams;
   const view = VIEWS.find((v) => v.slug === ver) ?? VIEWS[0];
 
-  const { data, error } = await supabase
-    .from('reviews')
-    .select('id, token, customer_label, status, author_name, body, rating, photo_path, submitted_at, created_at')
-    .order('submitted_at', { ascending: false, nullsFirst: false })
-    .order('created_at', { ascending: false })
-    .returns<PanelReview[]>();
-  if (error) console.error('Reseñas del panel:', error);
+  const [{ data, error }, { data: link, error: linkError }] = await Promise.all([
+    supabase
+      .from('reviews')
+      .select('id, status, author_name, full_name, body, rating, photo_path, submitted_at')
+      .order('submitted_at', { ascending: false })
+      .returns<PanelReview[]>(),
+    supabase.from('review_link').select('token').maybeSingle<{ token: string }>(),
+  ]);
+  if (error || linkError) console.error('Reseñas del panel:', error ?? linkError);
 
   const all = data ?? [];
   const count = (status: ReviewStatus) => all.filter((r) => r.status === status).length;
@@ -49,12 +50,15 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
       <PanelTabs active="resenas" pending={count('pending')} />
       <h1 className="panel-title">Reseñas</h1>
 
-      <Link href="/panel/resenas/pedir" className="panel-btn mt-6 w-full">
-        Pedir una reseña
-      </Link>
+      {link && (
+        <>
+          <p className="mt-3 text-body">Pídesela a tus clientes: elige su chat y envía el mensaje.</p>
+          <ShareReviewLink token={link.token} />
+        </>
+      )}
 
       <nav aria-label="Filtrar reseñas" className="mt-10">
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <ul className="grid grid-cols-3 gap-2">
           {VIEWS.map((option) => {
             const active = option.slug === view.slug;
             return (
@@ -63,9 +67,10 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
                   href={`/panel/resenas?ver=${option.slug}`}
                   aria-pressed={active}
                   aria-current={active ? 'page' : undefined}
-                  className="panel-choice min-h-12"
+                  className="panel-choice h-full flex-col px-1 py-2 !leading-snug"
                 >
-                  {option.label} ({count(option.status)})
+                  <span>{option.label}</span>
+                  <span>{count(option.status)}</span>
                 </Link>
               </li>
             );
@@ -85,35 +90,28 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
             const url = review.photo_path && photoUrl.get(review.photo_path);
             return (
               <li key={review.id} className="bg-stone p-5">
-                {review.status === 'invited' ? (
-                  <>
-                    <h2 className="panel-label">{review.customer_label}</h2>
-                    <p className="mb-4 mt-1 text-small text-muted">
-                      Enlace creado el {dateFormat.format(new Date(review.created_at))}
-                    </p>
-                    <ShareInvite token={review.token} />
-                  </>
-                ) : (
-                  <>
-                    <Stars rating={review.rating ?? 0} />
-                    <p className="mt-3 whitespace-pre-line break-words text-body">{review.body}</p>
-                    {url && (
-                      // Enlace firmado que caduca: next/image guardaría una copia de una foto privada
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={url} alt={`Foto de ${review.author_name}`} className="mt-4 max-h-96 max-w-full" />
-                    )}
-                    <h2 className="mt-4 font-sans text-body font-medium">{review.author_name}</h2>
-                    <p className="text-small text-muted">
-                      Encargo de {review.customer_label}
-                      {review.submitted_at && ` · ${dateFormat.format(new Date(review.submitted_at))}`}
-                    </p>
-                  </>
+                <Stars rating={review.rating} />
+                <p className="mt-3 whitespace-pre-line break-words text-body">{review.body}</p>
+                {url && (
+                  // Enlace firmado que caduca: next/image guardaría una copia de una foto privada
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={url} alt={`Foto de ${review.author_name}`} className="mt-4 max-h-96 max-w-full" />
                 )}
+                <h2 className="mt-4 break-words font-sans text-body font-medium">{review.author_name}</h2>
+                <p className="break-words text-small text-muted">
+                  {review.full_name} (solo lo ves tú) · {dateFormat.format(new Date(review.submitted_at))}
+                </p>
                 <ReviewActions id={review.id} status={review.status} />
               </li>
             );
           })}
         </ul>
+      )}
+
+      {link && (
+        <div className="mt-16">
+          <ChangeReviewLink />
+        </div>
       )}
     </main>
   );

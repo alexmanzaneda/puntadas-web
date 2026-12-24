@@ -11,18 +11,17 @@ export const metadata: Metadata = {
   title: 'Tu reseña | Puntadas',
   description: 'Cuéntanos qué tal con Puntadas.',
   robots: { index: false, follow: false },
-  referrer: 'no-referrer', // el enlace es personal: no se manda a otras webs
+  referrer: 'no-referrer', // el enlace es solo para clientes: no se manda a otras webs
   openGraph: { title: 'Tu reseña | Puntadas', description: 'Cuéntanos qué tal con Puntadas.' },
 };
 
 export const dynamic = 'force-dynamic';
 
-// true = se puede escribir; false = ya se usó; null = el enlace no existe
-async function isInviteOpen(token: string): Promise<boolean | null> {
-  if (!REVIEW_TOKEN.test(token)) return null;
-  const { data, error } = await getUncachedClient().rpc('is_review_invite_open', { p_token: token });
-  if (error) throw new Error(`Supabase (enlace de reseña): ${error.message}`);
-  return data;
+async function isReviewLink(token: string): Promise<boolean> {
+  if (!REVIEW_TOKEN.test(token)) return false;
+  const { data, error } = await getUncachedClient().rpc('is_review_link', { p_token: token });
+  if (error) throw new Error(`Supabase (enlace de reseñas): ${error.message}`);
+  return data === true;
 }
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
@@ -40,9 +39,9 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
 export default async function ReviewPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
 
-  let isOpen: boolean | null;
+  let isValid: boolean;
   try {
-    isOpen = await isInviteOpen(token);
+    isValid = await isReviewLink(token);
   } catch (error) {
     console.error(error);
     return (
@@ -52,31 +51,15 @@ export default async function ReviewPage({ params }: { params: Promise<{ token: 
     );
   }
 
-  if (isOpen === null) {
+  if (!isValid) {
     return (
       <Notice title="Este enlace no funciona">
-        <p>Puede que no se haya copiado entero. Escríbenos y te mandamos otro.</p>
+        <p>Puede que no se haya copiado entero o que lo hayamos cambiado. Escríbenos y te mandamos el bueno.</p>
         <a
           href={whatsappLink('Hola, el enlace para dejar mi reseña no me funciona.')}
           target="_blank"
           rel="noopener noreferrer"
           className="btn mt-8 w-full sm:w-auto"
-        >
-          Escribir por WhatsApp
-        </a>
-      </Notice>
-    );
-  }
-
-  if (!isOpen) {
-    return (
-      <Notice title="Ya tenemos tu reseña">
-        <p>Gracias por escribirla. Si quieres cambiar algo o que la quitemos, dínoslo por WhatsApp.</p>
-        <a
-          href={whatsappLink('Hola, quiero cambiar algo de mi reseña.')}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-outline mt-8 w-full sm:w-auto"
         >
           Escribir por WhatsApp
         </a>
