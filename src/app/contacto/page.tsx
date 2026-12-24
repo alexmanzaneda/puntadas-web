@@ -16,10 +16,9 @@ export const metadata: Metadata = {
 
 // Motivos para escribir: cada uno abre WhatsApp con el mensaje ya escrito,
 // así el cliente escribe menos y la propietaria sabe de qué va antes de leerlo
-const topics = [
+const topics: { name: string; note?: string; message: string; image: string; alt: string; blend: boolean; fit?: string }[] = [
   {
     name: 'Encargar una pieza',
-    note: 'Dinos cuál de la web y te contamos plazo y precio.',
     message: 'Hola, me gustaría encargar una pieza de la web: ',
     image: '/images/bolso/tote/tote-otonal.webp',
     alt: 'Tote Otoño de cuadros marrones con volante',
@@ -27,7 +26,6 @@ const topics = [
   },
   {
     name: 'Ponerle un nombre',
-    note: 'Un nombre, unas iniciales o un mensaje bordado a mano.',
     message: 'Hola, me gustaría personalizar una pieza con un nombre o unas iniciales.',
     image: '/images/bolso/viaje.webp',
     alt: 'Bolsa de viaje de vichy con las iniciales CGA bordadas',
@@ -43,7 +41,6 @@ const topics = [
   },
   {
     name: 'Ya tengo un pedido',
-    note: 'Dudas sobre tu encargo, o si algo no ha llegado bien.',
     message: 'Hola, te escribo por un pedido que tengo con Puntadas.',
     image: '/images/etiqueta-puntadas.webp',
     alt: 'Etiqueta de tela de Puntadas',
@@ -54,9 +51,9 @@ const topics = [
 ];
 
 // Lo que se pregunta antes de escribir (coincide con las preguntas frecuentes y la home)
-const facts = [
-  { term: 'Precio', value: 'Bajo consulta', note: 'Te lo decimos antes de empezar, sin compromiso.' },
-  { term: 'Pago', value: 'Bizum, transferencia o PayPal', note: 'El que mejor te venga.' },
+const facts: { term: string; value: string; note?: string }[] = [
+  { term: 'Precio', value: 'Bajo consulta', note: 'Te lo decimos antes de empezar.' },
+  { term: 'Pago', value: 'Bizum, transferencia o PayPal' },
   { term: 'Envío', value: 'Península, de 2 a 5 días', note: 'Laborables, una vez cosida la pieza.' },
   { term: 'Respuesta', value: 'En menos de 24 horas', note: 'De lunes a viernes, de 10:00 a 18:00.' },
 ];
@@ -133,7 +130,9 @@ export default function ContactoPage() {
                     </div>
                     <span className="min-w-0 flex-1">
                       <span className="link-line font-display text-[1.375rem] leading-tight">{topic.name}</span>
-                      <span className="product-card-meta mt-0.5 block text-small text-muted">{topic.note}</span>
+                      {topic.note && (
+                        <span className="product-card-meta mt-0.5 block text-small text-muted">{topic.note}</span>
+                      )}
                     </span>
                     <FontAwesomeIcon icon={faArrowRight} className="shrink-0 text-[0.875rem]" />
                   </a>
@@ -155,7 +154,7 @@ export default function ContactoPage() {
                 <dt className="text-small">{fact.term}</dt>
                 <dd className="mt-2">
                   <span className="block font-display text-lead leading-snug">{fact.value}</span>
-                  <span className="mt-2 block text-small">{fact.note}</span>
+                  {fact.note && <span className="mt-2 block text-small">{fact.note}</span>}
                 </dd>
               </div>
             ))}
@@ -172,22 +171,14 @@ export default function ContactoPage() {
               Cómo es un encargo
             </h2>
             <p className="mt-6 max-w-[36ch] text-body" data-reveal style={delay(80)}>
-              Sin prisas y sin sorpresas: nada se corta hasta que estás de acuerdo con la tela, el precio y el plazo.
+              Nada se corta hasta que estás de acuerdo con la tela, el precio y el plazo.
             </p>
           </div>
-          <ol className="grid gap-10 md:gap-14 lg:col-span-7 lg:col-start-6">
+          <ol className="grid gap-8 sm:grid-cols-3 lg:col-span-7 lg:col-start-6">
             {ORDER_STEPS.map((step, i) => (
-              <li
-                key={step.name}
-                className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8"
-                data-reveal
-                style={delay(i * 80)}
-              >
-                <div>
-                  <h3 className="text-lead">{step.name}</h3>
-                  <p className="mt-1 text-body">{step.when}</p>
-                </div>
-                <p className="max-w-[44ch] text-body sm:pt-1.5">{step.text}</p>
+              <li key={step.name} data-reveal style={delay(i * 80)}>
+                <h3 className="text-lead">{step.name}</h3>
+                <p className="mt-1 text-body">{step.when}</p>
               </li>
             ))}
           </ol>

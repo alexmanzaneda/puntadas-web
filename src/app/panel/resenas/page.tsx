@@ -94,8 +94,9 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
                 <p className="mt-3 whitespace-pre-line break-words text-body">{review.body}</p>
                 {url && (
                   // Enlace firmado que caduca: next/image guardaría una copia de una foto privada
+                  // Hueco cuadrado reservado: al cargar la foto no se mueven los botones de debajo
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={url} alt={`Foto de ${review.author_name}`} className="mt-4 max-h-96 max-w-full" />
+                  <img src={url} alt={`Foto de ${review.author_name}`} className="mt-4 aspect-square w-full max-w-sm object-contain object-left" />
                 )}
                 <h2 className="mt-4 break-words font-sans text-body font-medium">{review.author_name}</h2>
                 <p className="break-words text-small text-muted">
