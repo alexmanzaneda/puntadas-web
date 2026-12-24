@@ -67,11 +67,11 @@ export default async function ReviewPage({ params }: { params: Promise<{ token: 
     );
   }
 
-  // Las telas del taller: la reseña es de la marca, no de una pieza concreta
+  // Foto real de una pieza en uso (la misma que en contacto): da idea de la foto que puede mandar el cliente
   const photo = (
     <Image
-      src="/images/home/telas.webp"
-      alt="Telas dobladas en el taller: vichy, flores y cuadros"
+      src="/images/contacto/capazo-playa.webp"
+      alt="Capazo de Puntadas con volante de vichy, en la arena frente al mar"
       fill
       priority
       sizes="(min-width: 1024px) 40vw, 96px"
