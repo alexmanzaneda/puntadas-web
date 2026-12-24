@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import PanelTabs from '@/components/panel/PanelTabs';
 import { categoryCovers } from '@/lib/categories';
 import { resolveImagePath } from '@/lib/images';
 import { requireAdmin, type PanelProductRow } from '@/lib/panel';
@@ -32,7 +33,11 @@ export default async function PanelHome({ searchParams }: PanelHomeProps) {
     .order('sort_order')
     .order('id');
   if (selected) query = query.eq('category', selected);
-  const { data, error } = await query;
+  // Sin el recuento de reseñas (por ejemplo, si falla) la lista de piezas funciona igual
+  const [{ data, error }, { count: pendingReviews }] = await Promise.all([
+    query,
+    supabase.from('reviews').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+  ]);
   const products = (data ?? []) as PanelProductRow[];
 
   const saved = guardada ? products.find((p) => p.id === guardada) : undefined;
@@ -40,7 +45,9 @@ export default async function PanelHome({ searchParams }: PanelHomeProps) {
     categoryCovers.find((c) => c.category === category)?.label ?? category;
 
   return (
-    <main className="pt-6">
+    <main className="pt-4">
+      <PanelTabs active="piezas" pending={pendingReviews ?? 0} />
+
       {/* Confirmación después de guardar */}
       {guardada && (
         <div role="status" className="mb-8 bg-sand p-5">

@@ -14,7 +14,7 @@ Las piezas se crean y editan en el panel (`/panel`); muchas a la vez, con la ski
 
 ## Historial de scripts aplicados
 
-Todos aplicados a mano en noviembre de 2026, en este orden. **No volver a ejecutarlos.**
+Aplicados a mano en noviembre de 2026, en este orden, salvo los marcados como pendientes. **No volver a ejecutar los aplicados.**
 
 | # | Archivo | Qué hace |
 |---|---|---|
@@ -24,6 +24,7 @@ Todos aplicados a mano en noviembre de 2026, en este orden. **No volver a ejecut
 | 4 | `migrations/20261127000004_fix_public_read_policies.sql` | Arreglo: la web (anon) no podía leer el catálogo |
 | 5 | `migrations/20261127000005_admin_save_product.sql` | Función `admin_save_product()`: el panel guarda cada pieza en una sola operación |
 | 6 | `seed.sql` | Carga inicial desde `src/data/products.ts`. **Ya ejecutada: no repetir**, sobrescribe lo editado en el panel |
+| 7 | `migrations/20261224000006_reviews.sql` | **Pendiente de aplicar.** Reseñas de clientes: tabla `reviews`, funciones de la página del cliente y bucket privado `review-photos` |
 
 Para aplicar una migración nueva: abre el archivo, copia todo, pégalo en **SQL Editor → New query → Run**. Si falla, no sigas con la siguiente.
 
@@ -66,6 +67,8 @@ Ajustes recomendados en *Authentication*:
 - `product_private`: precio y notas internas. **Solo admins** (precio bajo consulta, nunca en la web).
 - `is_visible = false` oculta un producto sin borrarlo; `in_stock = false` lo muestra como *Agotado*.
 - La web lee de la vista `catalog` (solo productos visibles, con sus imágenes ordenadas).
+- `reviews`: una fila por enlace (`/opinion/<token>`), que sirve para una sola reseña. Solo admins: el cliente usa `get_review_invite()` y `submit_review()`. El texto del cliente no se puede editar, solo aprobar, rechazar o borrar.
+- Las fotos de reseñas van al bucket **privado** `review-photos` y el panel las enseña con enlaces firmados. Para sacarlas en la web habrá que dar lectura pública solo a las aprobadas.
 
 ## Cambios futuros del esquema
 

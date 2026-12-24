@@ -401,6 +401,17 @@
     color: var(--paper);
   }
 
+  /* Pestañas del panel (Piezas / Reseñas): la actual, subrayada */
+  .panel-tab {
+    @apply inline-flex min-h-12 items-center text-body text-muted;
+  }
+  .panel-tab[aria-current='page'] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
+  }
+
   /* Texto largo (páginas legales, nosotros): medida cómoda y aire entre párrafos */
   .prose-puntadas {
     @apply max-w-[62ch] text-body leading-[1.75];
