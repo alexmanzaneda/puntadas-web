@@ -191,10 +191,7 @@ export default function ReviewForm({
     <>
       <div className="flex items-center gap-5">
         {thumbnail}
-        <div>
-          <h1 className="text-head">¿Qué tal con Puntadas?</h1>
-          <p className="mt-3 text-body">Cuéntanoslo en un minuto.</p>
-        </div>
+        <h1 className="text-head">¿Qué tal con Puntadas?</h1>
       </div>
 
       <form
@@ -294,7 +291,6 @@ export default function ReviewForm({
           <h2 className="panel-label">
             Una foto <span className="text-muted">(si quieres)</span>
           </h2>
-          <p className="panel-hint">Nos encanta ver las piezas en su sitio.</p>
           {photo && (
             <div className="mt-4 flex items-end gap-5">
               {/* Vista previa de una foto recién elegida (blob:), por eso no next/image */}

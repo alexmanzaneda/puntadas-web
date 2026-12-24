@@ -67,7 +67,7 @@ const details = [
   {
     title: 'Hecha por encargo',
     content:
-      'Cada pieza se confecciona desde la tela cuando la pides: se corta, se cose, se forra y se remata a mano. No hay dos iguales.',
+      'Cada pieza se confecciona desde la tela cuando la pides. No hay dos iguales.',
   },
   {
     title: 'Personalización',

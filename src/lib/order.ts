@@ -1,9 +1,10 @@
-// Cómo se hace un encargo. Lo cuentan la home (OrderSteps) y la página de contacto:
-// los textos viven aquí para que las dos digan siempre lo mismo (plazos, envío, pago).
+// Cómo se hace un encargo. La home (OrderSteps) cuenta cada paso con su texto; la página de contacto,
+// solo el nombre y el plazo, porque el precio, el pago y el envío ya salen en «Antes de escribir».
 export interface OrderStep {
   name: string;
   /** Cuándo pasa, en pocas palabras: lo que se pregunta primero */
   when: string;
+  /** Solo en la home */
   text: string;
 }
 
@@ -16,7 +17,7 @@ export const ORDER_STEPS: OrderStep[] = [
   {
     name: 'Se cose',
     when: 'Desde una semana',
-    text: 'Se corta, se cose, se forra y se remata a mano. Antes de empezar te decimos el precio y el plazo: una semana como mínimo.',
+    text: 'Antes de empezar te decimos el precio y el plazo: una semana como mínimo.',
   },
   {
     name: 'Es tuya',
