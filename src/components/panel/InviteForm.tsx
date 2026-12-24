@@ -4,19 +4,10 @@ import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { createInvite } from '@/app/panel/resenas/actions';
 import ShareInvite from '@/components/panel/ShareInvite';
-import { categoryCovers } from '@/lib/categories';
-import type { ProductCategory } from '@/types';
-
-export interface InviteProduct {
-  id: string;
-  name: string;
-  category: ProductCategory;
-}
 
 // Crear el enlace para un cliente y, sin cambiar de pantalla, mandárselo
-export default function InviteForm({ products }: { products: InviteProduct[] }) {
+export default function InviteForm() {
   const [customer, setCustomer] = useState('');
-  const [productId, setProductId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
@@ -28,7 +19,7 @@ export default function InviteForm({ products }: { products: InviteProduct[] }) 
         <p className="mb-6 mt-4 text-body">
           Pulsa el botón, elige su chat y envía el mensaje. El enlace sirve para una sola reseña.
         </p>
-        <ShareInvite token={token} productName={products.find((p) => p.id === productId)?.name ?? null} />
+        <ShareInvite token={token} />
         <Link href="/panel/resenas" className="link-line mt-10 text-body">
           ← Volver a las reseñas
         </Link>
@@ -43,7 +34,7 @@ export default function InviteForm({ products }: { products: InviteProduct[] }) 
         setError(null);
         if (!customer.trim()) return setError('Escribe para quién es.');
         startSaving(async () => {
-          const result = await createInvite({ customer, productId: productId || null });
+          const result = await createInvite(customer);
           if (result.ok) setToken(result.token);
           else setError(result.error);
         });
@@ -68,29 +59,6 @@ export default function InviteForm({ products }: { products: InviteProduct[] }) 
         onChange={(e) => setCustomer(e.target.value)}
         className="panel-field mt-3"
       />
-
-      <label htmlFor="product" className="panel-label mt-8">
-        ¿Qué pieza compró?
-      </label>
-      <select
-        id="product"
-        value={productId}
-        onChange={(e) => setProductId(e.target.value)}
-        className="panel-field mt-3"
-      >
-        <option value="">Una pieza a medida u otra</option>
-        {categoryCovers.map((cover) => (
-          <optgroup key={cover.category} label={cover.label}>
-            {products
-              .filter((p) => p.category === cover.category)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-          </optgroup>
-        ))}
-      </select>
 
       {error && (
         <p role="alert" className="mt-6 text-body">

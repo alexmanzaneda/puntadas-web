@@ -30,7 +30,7 @@ export default function PoliticaPrivacidadPage() {
               <p>
                 Después de un encargo podemos mandarte un enlace para que nos dejes una reseña. Guardamos lo que escribes
                 ahí: tu nombre, la inicial de tu apellido, las estrellas, el texto y la foto, si la añades. También
-                apuntamos para nosotros a quién mandamos el enlace y de qué pieza.
+                apuntamos para nosotros a quién mandamos el enlace.
               </p>
               <p>
                 Leemos cada reseña antes de publicarla y <strong>solo se publica con tu permiso</strong>, que nos das al

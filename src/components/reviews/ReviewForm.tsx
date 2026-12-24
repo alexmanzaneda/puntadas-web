@@ -43,7 +43,7 @@ function StarPicker({
   const shown = hovered || value;
   return (
     <fieldset aria-describedby={error ? 'rating-error' : undefined}>
-      <legend className="panel-label">¿Cuántas estrellas le das?</legend>
+      <legend className="panel-label">¿Cuántas estrellas nos das?</legend>
       <div className="-ml-2 mt-2 flex" onPointerLeave={() => setHovered(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <label
@@ -74,11 +74,9 @@ function StarPicker({
 // Usa los campos grandes del panel (.panel-*): se rellena casi siempre con el pulgar.
 export default function ReviewForm({
   token,
-  productName,
   thumbnail,
 }: {
   token: string;
-  productName: string | null;
   thumbnail: ReactNode;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -194,7 +192,7 @@ export default function ReviewForm({
       <div className="flex items-center gap-5">
         {thumbnail}
         <div>
-          <h1 className="text-head">{productName ? `¿Qué tal tu ${productName}?` : '¿Qué tal tu pieza?'}</h1>
+          <h1 className="text-head">¿Qué tal con Puntadas?</h1>
           <p className="mt-3 text-body">Cuéntanoslo en un minuto.</p>
         </div>
       </div>
@@ -263,7 +261,7 @@ export default function ReviewForm({
             Tu reseña
           </label>
           <p id="body-hint" className="panel-hint">
-            Cómo es, cómo la usas o para quién era.
+            Qué encargaste, cómo fue o para quién era.
           </p>
           <textarea
             id="body"

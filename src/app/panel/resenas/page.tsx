@@ -26,9 +26,7 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
 
   const { data, error } = await supabase
     .from('reviews')
-    .select(
-      'id, token, customer_label, status, author_name, body, rating, photo_path, submitted_at, created_at, products(name)'
-    )
+    .select('id, token, customer_label, status, author_name, body, rating, photo_path, submitted_at, created_at')
     .order('submitted_at', { ascending: false, nullsFirst: false })
     .order('created_at', { ascending: false })
     .returns<PanelReview[]>();
@@ -84,7 +82,6 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
       ) : (
         <ul className="mt-6 space-y-4">
           {reviews.map((review) => {
-            const piece = review.products?.name ?? 'Pieza a medida';
             const url = review.photo_path && photoUrl.get(review.photo_path);
             return (
               <li key={review.id} className="bg-stone p-5">
@@ -92,9 +89,9 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
                   <>
                     <h2 className="panel-label">{review.customer_label}</h2>
                     <p className="mb-4 mt-1 text-small text-muted">
-                      {piece} · Enlace creado el {dateFormat.format(new Date(review.created_at))}
+                      Enlace creado el {dateFormat.format(new Date(review.created_at))}
                     </p>
-                    <ShareInvite token={review.token} productName={review.products?.name ?? null} />
+                    <ShareInvite token={review.token} />
                   </>
                 ) : (
                   <>
@@ -107,7 +104,7 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
                     )}
                     <h2 className="mt-4 font-sans text-body font-medium">{review.author_name}</h2>
                     <p className="text-small text-muted">
-                      {piece} · Encargo de {review.customer_label}
+                      Encargo de {review.customer_label}
                       {review.submitted_at && ` · ${dateFormat.format(new Date(review.submitted_at))}`}
                     </p>
                   </>

@@ -7,6 +7,7 @@
 --   pending   reseña recibida, por revisar en el panel
 --   approved  aprobada (se podrá enseñar en la web)
 --   rejected  rechazada (spam, insultos…)
+-- La reseña es de la marca, no de una pieza: muchos encargos son packs o versiones que no están en el catálogo.
 -- El público no lee ni escribe la tabla: solo puede usar las dos funciones de abajo, y con un token válido.
 -- Solo añade cosas nuevas: es compatible con el código desplegado.
 -- =============================================================================
@@ -15,7 +16,6 @@ create table public.reviews (
   id             uuid primary key default gen_random_uuid(),
   token          text not null unique check (token ~ '^[0-9a-f]{24}$'),
   customer_label text not null check (length(trim(customer_label)) between 1 and 80),  -- interno: a quién se mandó
-  product_id     text references public.products (id) on delete set null on update cascade,  -- null = pieza a medida
   status         text not null default 'invited' check (status in ('invited', 'pending', 'approved', 'rejected')),
   -- Lo que escribe el cliente
   author_name    text check (length(author_name) between 1 and 50),   -- ya con la inicial: «Marta G.»
@@ -42,7 +42,7 @@ alter table public.reviews enable row level security;
 -- El panel crea enlaces, cambia el estado y borra. Lo que escribió el cliente no se puede editar.
 revoke all on public.reviews from anon, authenticated;
 grant select, delete on public.reviews to authenticated;
-grant insert (token, customer_label, product_id) on public.reviews to authenticated;
+grant insert (token, customer_label) on public.reviews to authenticated;
 grant update (status) on public.reviews to authenticated;
 
 create policy "reviews: solo admin"
@@ -51,28 +51,21 @@ create policy "reviews: solo admin"
 
 
 -- -----------------------------------------------------------------------------
--- Página del cliente: qué enseñar al abrir el enlace
--- security definer: el cliente no tiene permisos sobre la tabla. Sin filas = el enlace no existe.
+-- Página del cliente: estado del enlace. true = se puede escribir; false = ya se usó; null = no existe
+-- security definer: el cliente no tiene permisos sobre la tabla.
 -- -----------------------------------------------------------------------------
-create or replace function public.get_review_invite(p_token text)
-returns table (is_open boolean, product_name text, product_image text)
+create or replace function public.is_review_invite_open(p_token text)
+returns boolean
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select
-    r.status = 'invited',
-    p.name,
-    (select i.path from public.product_images i
-      where i.product_id = p.id order by i.position limit 1)
-  from public.reviews r
-  left join public.products p on p.id = r.product_id
-  where r.token = p_token;
+  select status = 'invited' from public.reviews where token = p_token;
 $$;
 
-revoke execute on function public.get_review_invite(text) from public;
-grant execute on function public.get_review_invite(text) to anon, authenticated;
+revoke execute on function public.is_review_invite_open(text) from public;
+grant execute on function public.is_review_invite_open(text) to anon, authenticated;
 
 
 -- -----------------------------------------------------------------------------

@@ -5,12 +5,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 
 // Manda al cliente el enlace de su reseña: WhatsApp se abre con el mensaje escrito y solo hay que elegir el chat
-export default function ShareInvite({ token, productName }: { token: string; productName: string | null }) {
+export default function ShareInvite({ token }: { token: string }) {
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
 
   // El enlace apunta a la web desde la que se usa el panel; se calcula al pulsar porque en el servidor no se sabe
   const message = () =>
-    `¡Hola! ¿Qué tal ${productName ? `tu ${productName}` : 'tu pieza'}? Nos ayudaría mucho que nos dejaras una reseña. ` +
+    `¡Hola! ¿Qué tal con tu encargo? Nos ayudaría mucho que nos dejaras una reseña. ` +
     `Es un minuto y puedes añadir una foto: ${window.location.origin}/opinion/${token}`;
 
   const copy = async () => {

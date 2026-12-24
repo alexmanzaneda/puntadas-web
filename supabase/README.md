@@ -67,7 +67,7 @@ Ajustes recomendados en *Authentication*:
 - `product_private`: precio y notas internas. **Solo admins** (precio bajo consulta, nunca en la web).
 - `is_visible = false` oculta un producto sin borrarlo; `in_stock = false` lo muestra como *Agotado*.
 - La web lee de la vista `catalog` (solo productos visibles, con sus imágenes ordenadas).
-- `reviews`: una fila por enlace (`/opinion/<token>`), que sirve para una sola reseña. Solo admins: el cliente usa `get_review_invite()` y `submit_review()`. El texto del cliente no se puede editar, solo aprobar, rechazar o borrar.
+- `reviews`: reseñas de la marca, no de una pieza. Una fila por enlace (`/opinion/<token>`), que sirve para una sola reseña. Solo admins: el cliente usa `is_review_invite_open()` y `submit_review()`. El texto del cliente no se puede editar, solo aprobar, rechazar o borrar.
 - Las fotos de reseñas van al bucket **privado** `review-photos` y el panel las enseña con enlaces firmados. Para sacarlas en la web habrá que dar lectura pública solo a las aprobadas.
 
 ## Cambios futuros del esquema

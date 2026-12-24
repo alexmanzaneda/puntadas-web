@@ -18,7 +18,6 @@ export interface PanelReview {
   photo_path: string | null;
   submitted_at: string | null;
   created_at: string;
-  products: { name: string } | null;
 }
 
 export function capitalizeName(name: string): string {

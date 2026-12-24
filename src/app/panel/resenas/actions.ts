@@ -10,19 +10,16 @@ const RETRY = 'No se ha podido guardar. Inténtalo otra vez en un momento.';
 type Result = { ok: true } | { ok: false; error: string };
 
 // Crea el enlace de un solo uso para un cliente
-export async function createInvite(input: {
-  customer: string;
-  productId: string | null;
-}): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
+export async function createInvite(
+  customerName: string
+): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
   const { supabase } = await requireAdmin();
-  const customer = input.customer?.trim() ?? '';
+  const customer = customerName?.trim() ?? '';
   if (!customer) return { ok: false, error: 'Escribe para quién es.' };
   if (customer.length > 80) return { ok: false, error: 'El nombre es demasiado largo (máximo 80 letras).' };
 
   const token = randomBytes(12).toString('hex'); // imposible de adivinar
-  const { error } = await supabase
-    .from('reviews')
-    .insert({ token, customer_label: customer, product_id: input.productId || null });
+  const { error } = await supabase.from('reviews').insert({ token, customer_label: customer });
   if (error) {
     console.error('Crear enlace de reseña:', error);
     return { ok: false, error: RETRY };
