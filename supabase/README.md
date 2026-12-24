@@ -14,7 +14,7 @@ Las piezas se crean y editan en el panel (`/panel`); muchas a la vez, con la ski
 
 ## Historial de scripts aplicados
 
-Aplicados a mano en noviembre de 2026, en este orden, salvo los marcados como pendientes. **No volver a ejecutar los aplicados.**
+Todos aplicados a mano entre noviembre y diciembre de 2026, en este orden. **No volver a ejecutarlos.**
 
 | # | Archivo | Qué hace |
 |---|---|---|
@@ -24,7 +24,7 @@ Aplicados a mano en noviembre de 2026, en este orden, salvo los marcados como pe
 | 4 | `migrations/20261127000004_fix_public_read_policies.sql` | Arreglo: la web (anon) no podía leer el catálogo |
 | 5 | `migrations/20261127000005_admin_save_product.sql` | Función `admin_save_product()`: el panel guarda cada pieza en una sola operación |
 | 6 | `seed.sql` | Carga inicial desde `src/data/products.ts`. **Ya ejecutada: no repetir**, sobrescribe lo editado en el panel |
-| 7 | `migrations/20261224000006_reviews.sql` | **Pendiente de aplicar.** Reseñas de clientes: tablas `reviews` y `review_link`, funciones de la página del cliente y bucket privado `review-photos` |
+| 7 | `migrations/20261224000006_reviews.sql` | Reseñas de clientes: tablas `reviews` y `review_link`, funciones de la página del cliente y bucket privado `review-photos` |
 
 Para aplicar una migración nueva: abre el archivo, copia todo, pégalo en **SQL Editor → New query → Run**. Si falla, no sigas con la siguiente.
 
